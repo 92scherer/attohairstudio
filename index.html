@@ -1369,7 +1369,7 @@
           <input type="password" id="ownerPinInput" class="input" inputmode="numeric" placeholder="••••" required />
         </div>
         <div class="btn-grid-2" style="margin-top:12px;">
-          <button type="submit" class="btn btn-primary">Entrar</button>
+          <button type="submit" id="btnOwnerLoginSubmit" class="btn btn-primary">Entrar</button>
           <button type="button" class="btn btn-outline" id="btnCloseOwnerModal">Cancelar</button>
         </div>
       </form>
@@ -1408,10 +1408,14 @@
     ===================================================================== */
     const CONFIG = {
       API_URL: 'https://script.google.com/macros/s/AKfycbxE6_QZ2JNT4zaJGn33AF1dQZOufgn27CIItrF2NtR3IBaAoXAK-nhSf72nKe1rghk2Pg/exec',
-      LOCAL_KEY: 'atto_hair_studio_demo_v1'
+      LOCAL_KEY: 'atto_hair_studio_demo_v1',
+      POLL_INTERVAL_MS: 30000 // Atualização silenciosa a cada 30 segundos
     };
 
+    const READ_ONLY_ACTIONS = new Set(['public', 'barber_refresh', 'owner_refresh']);
+
     const state = {
+      activeView: 'client',
       publicData: {
         servicos: [],
         profissionais: [],
@@ -1446,6 +1450,16 @@
         period: 'diario',
         tab: 'profs'
       },
+      polling: {
+        timer: null,
+        inFlight: false,
+        mutating: 0,
+        epoch: 0,
+        lastSync: 0,
+        lastClientSig: '',
+        lastBarberSig: '',
+        lastOwnerSig: ''
+      },
       logoTaps: [],
       confirmCallback: null
     };
@@ -1454,6 +1468,14 @@
 
     /* ==================== HELPERS ==================== */
     const $ = (id) => document.getElementById(id);
+
+    function syncSignature(obj) {
+      try {
+        return JSON.stringify(obj);
+      } catch (e) {
+        return String(Date.now());
+      }
+    }
 
     function esc(str) {
       return String(str ?? '')
@@ -1857,39 +1879,123 @@
     async function apiGetPublic() {
       if (!isRemote()) return localDispatch({ action: 'public' });
       const res = await fetch(`${CONFIG.API_URL}?action=public&t=${Date.now()}`, { redirect: 'follow' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     }
 
     async function apiPost(payload) {
-      if (!isRemote()) return localDispatch(payload);
-      const res = await fetch(CONFIG.API_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return res.json();
+      const isMutation = !READ_ONLY_ACTIONS.has(payload.action);
+      if (isMutation) {
+        state.polling.mutating++;
+        state.polling.epoch++;
+      }
+      try {
+        if (!isRemote()) return await localDispatch(payload);
+        const res = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        if (isMutation) {
+          state.polling.mutating = Math.max(0, state.polling.mutating - 1);
+        }
+      }
+    }
+
+    /* ==================== POLLING SILENCIOSO ==================== */
+    function canRunSilentPoll() {
+      return !document.hidden
+        && navigator.onLine !== false
+        && !state.polling.inFlight
+        && state.polling.mutating === 0
+        && !$('confirmModal').classList.contains('open');
+    }
+
+    async function pollNow({ force = false } = {}) {
+      if (!canRunSilentPoll()) return;
+      if (!force && Date.now() - state.polling.lastSync < 10000) return;
+
+      state.polling.inFlight = true;
+      try {
+        if (state.activeView === 'client') {
+          await refreshPublicData({ silent: true });
+        } else if (state.activeView === 'barber' && state.barber.profissional) {
+          await refreshBarberData({ silent: true });
+        } else if (state.activeView === 'owner' && state.owner.senha) {
+          await refreshOwnerData({ silent: true });
+        }
+      } finally {
+        state.polling.inFlight = false;
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      state.polling.timer = setInterval(() => {
+        pollNow({ force: false });
+      }, CONFIG.POLL_INTERVAL_MS);
+    }
+
+    function stopPolling() {
+      if (state.polling.timer) {
+        clearInterval(state.polling.timer);
+        state.polling.timer = null;
+      }
     }
 
     /* ==================== NAVEGAÇÃO ==================== */
-    function switchView(name) {
+    function switchView(name, { skipRefresh = false } = {}) {
+      state.activeView = name;
       $('viewClient').classList.toggle('active', name === 'client');
       $('viewBarber').classList.toggle('active', name === 'barber');
       $('viewOwner').classList.toggle('active', name === 'owner');
       $('navClient').classList.toggle('active', name === 'client');
       $('navBarber').classList.toggle('active', name === 'barber');
-      if (name === 'client') refreshPublicData();
+
+      if (!skipRefresh) {
+        if (name === 'client') {
+          refreshPublicData({ silent: Boolean(state.polling.lastClientSig) });
+        } else if (name === 'barber' && state.barber.profissional) {
+          refreshBarberData({ silent: true });
+        } else if (name === 'owner' && state.owner.senha) {
+          refreshOwnerData({ silent: true });
+        }
+      }
+      if (!document.hidden) startPolling();
     }
 
     /* ==================== MODO CLIENTE ==================== */
-    async function refreshPublicData() {
+    async function refreshPublicData({ silent = false } = {}) {
+      const reqEpoch = state.polling.epoch;
       try {
         const data = await apiGetPublic();
+        if (silent && (reqEpoch !== state.polling.epoch || state.polling.mutating > 0)) return false;
         if (!data.ok) {
-          showToast(data.error || 'Erro ao carregar agenda.');
-          return;
+          if (!silent) showToast(data.error || 'Erro ao carregar agenda.');
+          return false;
         }
+
+        const sig = syncSignature({
+          servicos: data.servicos,
+          profissionais: data.profissionais,
+          ocupados: data.ocupados,
+          config: data.config
+        });
+        const changed = sig !== state.polling.lastClientSig;
+        state.polling.lastSync = Date.now();
+        if (silent && !changed && state.bookingSel.data) return true;
+
+        const prevServ = state.bookingSel.servico_id;
+        const prevHora = state.bookingSel.hora;
+        const prevProf = state.bookingSel.profissional_id;
+
         state.publicData = data;
+        state.polling.lastClientSig = sig;
+
         // Limpa seleção se ficou inválida
         if (!data.servicos.some(s => s.id === state.bookingSel.servico_id)) {
           state.bookingSel.servico_id = data.servicos[0] ? data.servicos[0].id : '';
@@ -1899,9 +2005,20 @@
         if (!state.bookingSel.data) {
           state.bookingSel.data = getNextOpenDate(todayStr());
         }
-        renderClientView();
+
+        renderClientView({ preserveDateInput: silent });
+
+        if (silent && prevServ && state.bookingSel.servico_id !== prevServ) {
+          showToast('O serviço selecionado foi atualizado. Confira sua escolha.');
+        } else if (silent && prevHora && !state.bookingSel.hora) {
+          showToast('O horário selecionado acabou de ser ocupado. Escolha outro.');
+        } else if (silent && prevProf && !state.bookingSel.profissional_id) {
+          showToast('O profissional selecionado foi reservado neste horário.');
+        }
+        return true;
       } catch (e) {
-        showToast('Sem conexão com o servidor no momento.');
+        if (!silent) showToast('Sem conexão com o servidor no momento.');
+        return false;
       }
     }
 
@@ -1914,9 +2031,12 @@
       return startStr;
     }
 
-    function renderClientView() {
-      $('clientDate').min = todayStr();
-      $('clientDate').value = state.bookingSel.data;
+    function renderClientView({ preserveDateInput = false } = {}) {
+      const dateEl = $('clientDate');
+      dateEl.min = todayStr();
+      if (!preserveDateInput || (document.activeElement !== dateEl && dateEl.value !== state.bookingSel.data)) {
+        dateEl.value = state.bookingSel.data;
+      }
       renderClientServices();
       renderClientQuickDays();
       renderClientSlots();
@@ -2066,7 +2186,61 @@
     }
 
     /* ==================== MODO PROFISSIONAL ==================== */
-    function renderBarberDashboard() {
+    async function refreshBarberData({ silent = true } = {}) {
+      if (!state.barber.profissional || !state.barber.cpf || !state.barber.senha) return false;
+      const reqEpoch = state.polling.epoch;
+      try {
+        const res = await apiPost({
+          action: 'barber_refresh',
+          cpf: state.barber.cpf,
+          senha: state.barber.senha
+        });
+        if (silent && (reqEpoch !== state.polling.epoch || state.polling.mutating > 0)) return false;
+        if (!res.ok) {
+          if (/CPF ou senha/i.test(res.error || '')) {
+            state.barber.profissional = null;
+            state.barber.cpf = '';
+            state.barber.senha = '';
+            sessionStorage.removeItem('atto_barber_auth');
+            renderBarberDashboard();
+            showToast('Seu acesso foi alterado. Entre novamente.');
+          } else if (!silent) {
+            showToast(res.error || 'Erro ao atualizar agenda.');
+          }
+          return false;
+        }
+
+        const sig = syncSignature({
+          profissional: res.profissional,
+          agendamentos: res.agendamentos || [],
+          servicos: res.servicos || [],
+          config: res.config || state.publicData.config
+        });
+        state.polling.lastSync = Date.now();
+        if (silent && sig === state.polling.lastBarberSig) return true;
+
+        const prevServSig = syncSignature({
+          servicos: state.barber.servicos,
+          is_dono: state.barber.profissional ? state.barber.profissional.is_dono : false
+        });
+        const nextServSig = syncSignature({
+          servicos: res.servicos || [],
+          is_dono: res.profissional ? res.profissional.is_dono : false
+        });
+
+        applyBarberSnapshot(res);
+        renderBarberDashboard({
+          preserveForm: silent,
+          updateServiceSelect: !silent || prevServSig !== nextServSig
+        });
+        return true;
+      } catch (e) {
+        if (!silent) showToast('Erro de comunicação ao atualizar agenda.');
+        return false;
+      }
+    }
+
+    function renderBarberDashboard({ preserveForm = false, updateServiceSelect = true } = {}) {
       const p = state.barber.profissional;
       if (!p) {
         $('barberLoginCard').classList.remove('hidden');
@@ -2079,13 +2253,19 @@
       $('barberCommBadge').textContent = `Comissão: ${p.comissao_pct}%`;
       $('barberRoleBadge').textContent = p.is_dono ? 'Proprietário' : 'Barbeiro';
 
-      // Popula serviços no formulário manual
-      const servSelect = $('bNewService');
-      servSelect.innerHTML = state.barber.servicos.map(s => {
-        const val = getServicePriceForProf(s, p);
-        return `<option value="${esc(s.id)}">${esc(s.nome)} — ${s.duracao_min} min (${formatBRL(val)})</option>`;
-      }).join('');
-      if (!$('bNewDate').value) $('bNewDate').value = todayStr();
+      // Popula serviços preservando o serviço já selecionado
+      if (updateServiceSelect) {
+        const servSelect = $('bNewService');
+        const prevVal = servSelect.value;
+        servSelect.innerHTML = state.barber.servicos.map(s => {
+          const val = getServicePriceForProf(s, p);
+          return `<option value="${esc(s.id)}">${esc(s.nome)} — ${s.duracao_min} min (${formatBRL(val)})</option>`;
+        }).join('');
+        if (prevVal && [...servSelect.options].some(o => o.value === prevVal)) {
+          servSelect.value = prevVal;
+        }
+      }
+      if (!preserveForm && !$('bNewDate').value) $('bNewDate').value = todayStr();
       if (!$('bRefDate').value) $('bRefDate').value = todayStr();
 
       renderBarberAgenda();
@@ -2185,13 +2365,77 @@
     }
 
     /* ==================== MODO DONO ==================== */
-    function renderOwnerDashboard() {
+    async function refreshOwnerData({ silent = true } = {}) {
+      if (!state.owner.senha) return false;
+      const reqEpoch = state.polling.epoch;
+      try {
+        const res = await apiPost({ action: 'owner_refresh', owner_senha: state.owner.senha });
+        if (silent && (reqEpoch !== state.polling.epoch || state.polling.mutating > 0)) return false;
+        if (!res.ok) {
+          if (/incorreta|negado/i.test(res.error || '')) {
+            state.owner.senha = '';
+            sessionStorage.removeItem('atto_owner_pwd');
+            switchView('client', { skipRefresh: true });
+            refreshPublicData({ silent: true });
+            showToast('A senha administrativa foi alterada. Entre novamente.');
+          } else if (!silent) {
+            showToast(res.error || 'Erro ao atualizar painel.');
+          }
+          return false;
+        }
+
+        const sig = syncSignature({
+          profissionais: res.profissionais || [],
+          servicos: res.servicos || [],
+          agendamentos: res.agendamentos || [],
+          config: res.config || state.publicData.config
+        });
+        state.polling.lastSync = Date.now();
+        if (silent && sig === state.polling.lastOwnerSig) return true;
+
+        const prevProfsSig = syncSignature(state.owner.profissionais);
+        const prevServsSig = syncSignature(state.owner.servicos);
+        const prevFinSig = syncSignature({
+          profissionais: state.owner.profissionais,
+          agendamentos: state.owner.agendamentos
+        });
+
+        applyOwnerSnapshot(res);
+
+        const nextProfsSig = syncSignature(state.owner.profissionais);
+        const nextServsSig = syncSignature(state.owner.servicos);
+        const nextFinSig = syncSignature({
+          profissionais: state.owner.profissionais,
+          agendamentos: state.owner.agendamentos
+        });
+
+        renderOwnerDashboard({
+          preserveConfigForm: silent,
+          onlyChanged: silent,
+          changedProfs: prevProfsSig !== nextProfsSig,
+          changedServs: prevServsSig !== nextServsSig,
+          changedFin: prevFinSig !== nextFinSig
+        });
+        return true;
+      } catch (e) {
+        if (!silent) showToast('Erro de comunicação ao atualizar painel.');
+        return false;
+      }
+    }
+
+    function renderOwnerDashboard({
+      preserveConfigForm = false,
+      onlyChanged = false,
+      changedProfs = true,
+      changedServs = true,
+      changedFin = true
+    } = {}) {
       $('ownerConnBadge').textContent = isRemote() ? 'Google Drive Conectado' : 'Modo Demonstração Local';
-      renderOwnerProfs();
-      renderOwnerServices();
+      if (!onlyChanged || changedProfs) renderOwnerProfs();
+      if (!onlyChanged || changedServs) renderOwnerServices();
       if (!$('oRefDate').value) $('oRefDate').value = todayStr();
-      renderOwnerFinance();
-      renderOwnerConfig();
+      if (!onlyChanged || changedFin) renderOwnerFinance();
+      if (!preserveConfigForm) renderOwnerConfig();
     }
 
     function renderOwnerProfs() {
@@ -2256,8 +2500,12 @@
     function renderOwnerFinance() {
       const sel = $('oProfFilter');
       const prev = sel.value || 'all';
-      sel.innerHTML = '<option value="all">Todos os profissionais</option>' +
-        state.owner.profissionais.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+      const profsSig = syncSignature(state.owner.profissionais.map(p => [p.id, p.nome]));
+      if (sel.dataset.profsSig !== profsSig) {
+        sel.innerHTML = '<option value="all">Todos os profissionais</option>' +
+          state.owner.profissionais.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+        sel.dataset.profsSig = profsSig;
+      }
       sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'all';
 
       const range = getPeriodRange($('oRefDate').value || todayStr(), state.owner.period);
@@ -2364,7 +2612,7 @@
         renderBarberDashboard();
       });
 
-      // 3 cliques no logo -> acesso do dono (senha 1234)
+      // 3 cliques no logo -> acesso do dono (senha configurada na planilha)
       $('logoBtn').addEventListener('click', () => {
         const now = Date.now();
         state.logoTaps = state.logoTaps.filter(t => now - t < 1200);
@@ -2387,6 +2635,8 @@
       $('ownerPinForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const senha = $('ownerPinInput').value.trim();
+        const btn = $('btnOwnerLoginSubmit');
+        btn.disabled = true;
         try {
           const res = await apiPost({ action: 'owner_login', owner_senha: senha });
           if (!res.ok) { showToast(res.error || 'Senha incorreta.'); return; }
@@ -2394,10 +2644,12 @@
           sessionStorage.setItem('atto_owner_pwd', senha);
           applyOwnerSnapshot(res);
           $('ownerPinModal').classList.remove('open');
-          switchView('owner');
+          switchView('owner', { skipRefresh: true });
           renderOwnerDashboard();
         } catch (err) {
-          showToast('Erro de conexão ao validar acesso.');
+          showToast('Erro de conexão ao validar acesso no Google Drive.');
+        } finally {
+          btn.disabled = false;
         }
       });
 
@@ -2498,6 +2750,8 @@
             ocupados: res.ocupados,
             config: res.config
           };
+          state.polling.lastClientSig = syncSignature(state.publicData);
+          state.polling.lastSync = Date.now();
           const bk = res.booking;
           $('successSummary').innerHTML = `
             <div class="summary-row"><span>Cliente</span><strong>${esc(bk.cliente_nome)}</strong></div>
@@ -2512,7 +2766,7 @@
           state.bookingSel.profissional_id = '';
           renderClientView();
         } catch (err) {
-          showToast('Erro de comunicação. Tente novamente.');
+          showToast('Erro de comunicação com o Google Drive. Tente novamente.');
         } finally {
           btn.disabled = false;
           btn.textContent = 'Confirmar Agendamento';
@@ -2551,17 +2805,14 @@
         state.barber.profissional = null;
         state.barber.cpf = '';
         state.barber.senha = '';
+        state.polling.lastBarberSig = '';
         sessionStorage.removeItem('atto_barber_auth');
         renderBarberDashboard();
       });
 
       $('btnBarberRefresh').addEventListener('click', async () => {
-        const res = await apiPost({ action: 'barber_refresh', cpf: state.barber.cpf, senha: state.barber.senha });
-        if (res.ok) {
-          applyBarberSnapshot(res);
-          renderBarberDashboard();
-          showToast('Agenda atualizada.');
-        }
+        const ok = await refreshBarberData({ silent: false });
+        if (ok) showToast('Agenda atualizada.');
       });
 
       // Subtabs Barbeiro
@@ -2643,7 +2894,7 @@
           $('bNewEmail').value = '';
           showToast(res.message || 'Salvo com sucesso.');
         } catch (err) {
-          showToast('Erro de comunicação.');
+          showToast('Erro de comunicação ao salvar no Google Drive.');
         } finally {
           btn.disabled = false;
           btn.textContent = 'Salvar na Agenda';
@@ -2664,17 +2915,14 @@
 
       $('btnOwnerLogout').addEventListener('click', () => {
         state.owner.senha = '';
+        state.polling.lastOwnerSig = '';
         sessionStorage.removeItem('atto_owner_pwd');
         switchView('client');
       });
 
       $('btnOwnerRefresh').addEventListener('click', async () => {
-        const res = await apiPost({ action: 'owner_refresh', owner_senha: state.owner.senha });
-        if (res.ok) {
-          applyOwnerSnapshot(res);
-          renderOwnerDashboard();
-          showToast('Dados atualizados.');
-        }
+        const ok = await refreshOwnerData({ silent: false });
+        if (ok) showToast('Dados atualizados.');
       });
 
       // Profissionais Dono
@@ -2699,7 +2947,11 @@
           resetOwnerProfForm();
           renderOwnerDashboard();
           showToast(res.message || 'Profissional salvo.');
-        } finally { btn.disabled = false; }
+        } catch (err) {
+          showToast('Erro de conexão ao salvar profissional no Google Drive.');
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       $('btnOProfCancel').addEventListener('click', resetOwnerProfForm);
@@ -2723,12 +2975,16 @@
         const delBtn = e.target.closest('[data-del-prof]');
         if (delBtn) {
           openConfirm('Excluir profissional?', 'O histórico de agendamentos antigos será mantido.', async () => {
-            const res = await apiPost({ action: 'owner_delete_professional', owner_senha: state.owner.senha, id: delBtn.dataset.delProf });
-            if (res.ok) {
-              applyOwnerSnapshot(res);
-              renderOwnerDashboard();
-              showToast(res.message || 'Removido.');
-            } else showToast(res.error || 'Erro.');
+            try {
+              const res = await apiPost({ action: 'owner_delete_professional', owner_senha: state.owner.senha, id: delBtn.dataset.delProf });
+              if (res.ok) {
+                applyOwnerSnapshot(res);
+                renderOwnerDashboard();
+                showToast(res.message || 'Removido.');
+              } else showToast(res.error || 'Erro.');
+            } catch (err) {
+              showToast('Erro de conexão ao excluir profissional no Google Drive.');
+            }
           });
         }
       });
@@ -2762,7 +3018,11 @@
           resetOwnerServForm();
           renderOwnerDashboard();
           showToast(res.message || 'Serviço salvo.');
-        } finally { btn.disabled = false; }
+        } catch (err) {
+          showToast('Erro de conexão ao salvar serviço no Google Drive.');
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       $('btnOServCancel').addEventListener('click', resetOwnerServForm);
@@ -2788,12 +3048,16 @@
         const delBtn = e.target.closest('[data-del-serv]');
         if (delBtn) {
           openConfirm('Excluir serviço?', 'Ele deixará de aparecer para novos agendamentos.', async () => {
-            const res = await apiPost({ action: 'owner_delete_service', owner_senha: state.owner.senha, id: delBtn.dataset.delServ });
-            if (res.ok) {
-              applyOwnerSnapshot(res);
-              renderOwnerDashboard();
-              showToast(res.message || 'Removido.');
-            } else showToast(res.error || 'Erro.');
+            try {
+              const res = await apiPost({ action: 'owner_delete_service', owner_senha: state.owner.senha, id: delBtn.dataset.delServ });
+              if (res.ok) {
+                applyOwnerSnapshot(res);
+                renderOwnerDashboard();
+                showToast(res.message || 'Removido.');
+              } else showToast(res.error || 'Erro.');
+            } catch (err) {
+              showToast('Erro de conexão ao excluir serviço no Google Drive.');
+            }
           });
         }
       });
@@ -2815,24 +3079,32 @@
         const dias = [...document.querySelectorAll('#oCfgDays input:checked')].map(c => Number(c.value));
         if (!dias.length) { showToast('Marque pelo menos um dia de atendimento.'); return; }
         const novaSenha = $('oCfgSenhaDono').value.trim();
-        const res = await apiPost({
-          action: 'owner_save_config',
-          owner_senha: state.owner.senha,
-          horario_abertura: $('oCfgAbertura').value,
-          horario_fechamento: $('oCfgFechamento').value,
-          intervalo_min: $('oCfgIntervalo').value,
-          dias_abertos: dias,
-          nova_senha_dono: novaSenha
-        });
-        if (!res.ok) { showToast(res.error || 'Erro ao salvar.'); return; }
-        if (novaSenha) {
-          state.owner.senha = novaSenha;
-          sessionStorage.setItem('atto_owner_pwd', novaSenha);
-          $('oCfgSenhaDono').value = '';
+        const btn = $('btnOCfgSave');
+        btn.disabled = true;
+        try {
+          const res = await apiPost({
+            action: 'owner_save_config',
+            owner_senha: state.owner.senha,
+            horario_abertura: $('oCfgAbertura').value,
+            horario_fechamento: $('oCfgFechamento').value,
+            intervalo_min: $('oCfgIntervalo').value,
+            dias_abertos: dias,
+            nova_senha_dono: novaSenha
+          });
+          if (!res.ok) { showToast(res.error || 'Erro ao salvar.'); return; }
+          if (novaSenha) {
+            state.owner.senha = novaSenha;
+            sessionStorage.setItem('atto_owner_pwd', novaSenha);
+            $('oCfgSenhaDono').value = '';
+          }
+          applyOwnerSnapshot(res);
+          renderOwnerDashboard();
+          showToast(res.message || 'Configurações salvas.');
+        } catch (err) {
+          showToast('Erro de conexão ao salvar configurações no Google Drive.');
+        } finally {
+          btn.disabled = false;
         }
-        applyOwnerSnapshot(res);
-        renderOwnerDashboard();
-        showToast(res.message || 'Configurações salvas.');
       });
 
       // Ações de status em qualquer lista de agendamentos
@@ -2853,17 +3125,45 @@
               if (res.ok) { applyOwnerSnapshot(res); renderOwnerDashboard(); showToast(res.message || 'Atualizado.'); }
               else showToast(res.error || 'Erro.');
             }
-          } finally { stBtn.disabled = false; }
+          } catch (err) {
+            showToast('Erro de conexão ao atualizar status no Google Drive.');
+          } finally {
+            stBtn.disabled = false;
+          }
           return;
         }
 
         const delBk = e.target.closest('[data-del-booking]');
         if (delBk) {
           openConfirm('Excluir agendamento?', 'Esta ação remove o registro definitivamente da planilha.', async () => {
-            const res = await apiPost({ action: 'owner_delete_booking', owner_senha: state.owner.senha, id: delBk.dataset.delBooking });
-            if (res.ok) { applyOwnerSnapshot(res); renderOwnerDashboard(); showToast(res.message || 'Excluído.'); }
-            else showToast(res.error || 'Erro.');
+            try {
+              const res = await apiPost({ action: 'owner_delete_booking', owner_senha: state.owner.senha, id: delBk.dataset.delBooking });
+              if (res.ok) { applyOwnerSnapshot(res); renderOwnerDashboard(); showToast(res.message || 'Excluído.'); }
+              else showToast(res.error || 'Erro.');
+            } catch (err) {
+              showToast('Erro de conexão ao excluir agendamento no Google Drive.');
+            }
           });
+        }
+      });
+
+      // Controle de ciclo de vida do polling silencioso
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopPolling();
+        } else {
+          pollNow({ force: false });
+          startPolling();
+        }
+      });
+
+      window.addEventListener('online', () => {
+        pollNow({ force: true });
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === CONFIG.LOCAL_KEY && !isRemote()) {
+          pollNow({ force: true });
         }
       });
     }
@@ -2873,6 +3173,13 @@
       state.barber.agendamentos = res.agendamentos || [];
       state.barber.servicos = res.servicos || [];
       if (res.config) state.publicData.config = res.config;
+      state.polling.lastBarberSig = syncSignature({
+        profissional: res.profissional,
+        agendamentos: res.agendamentos || [],
+        servicos: res.servicos || [],
+        config: res.config || state.publicData.config
+      });
+      state.polling.lastSync = Date.now();
     }
 
     function applyOwnerSnapshot(res) {
@@ -2880,6 +3187,13 @@
       state.owner.servicos = res.servicos || [];
       state.owner.agendamentos = res.agendamentos || [];
       if (res.config) state.publicData.config = res.config;
+      state.polling.lastOwnerSig = syncSignature({
+        profissionais: res.profissionais || [],
+        servicos: res.servicos || [],
+        agendamentos: res.agendamentos || [],
+        config: res.config || state.publicData.config
+      });
+      state.polling.lastSync = Date.now();
     }
 
     function resetOwnerProfForm() {
@@ -2916,6 +3230,7 @@
       }, 2000);
 
       refreshPublicData();
+      if (!document.hidden) startPolling();
 
       // Restaura sessão de barbeiro se houver
       const savedBarber = sessionStorage.getItem('atto_barber_auth');
@@ -2927,6 +3242,7 @@
               state.barber.cpf = cpf;
               state.barber.senha = senha;
               applyBarberSnapshot(res);
+              if (state.activeView === 'barber') renderBarberDashboard();
             }
           }).catch(() => {});
         } catch (e) {}
