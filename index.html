@@ -52,11 +52,12 @@
   .loadbar i{ display:block; height:100%; width:0; background:var(--ink); border-radius:99px; animation:load 2s linear forwards; }
   @keyframes load{ to{ width:100%; } }
 
-  /* ---------- Topo ---------- */
-  header.topo{ text-align:center; padding:40px 0 4px; }
+  /* ---------- Topo (logo colada ao início, sem respiro excessivo) ---------- */
+  header.topo{ text-align:center; padding:2px 0 0; }
   #logoBtn{ background:none; border:0; padding:0; line-height:0; -webkit-tap-highlight-color:transparent; }
   #logoBtn img{ width:min(380px,78vw); height:auto; mix-blend-mode:multiply; }
-  .insta-row{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:22px; }
+  /* margem negativa compensa a faixa branca interna da logo.jpg abaixo de "HAIR STUDIO" */
+  .insta-row{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:-12px; }
   .insta{
     display:inline-flex; align-items:center; justify-content:center; gap:9px; text-decoration:none;
     border:1.5px solid var(--ink); border-radius:999px; padding:11px 20px; min-height:46px;
@@ -68,14 +69,14 @@
   .insta:hover{ background:var(--ink); color:#fff; transform:translateY(-1px); box-shadow:var(--shadow); }
   .insta:hover small{ color:#cfcfcf; }
   header.topo::after{
-    content:""; display:block; width:min(180px,50vw); height:1px; margin:30px auto 0;
+    content:""; display:block; width:min(180px,50vw); height:1px; margin:14px auto 0;
     background:linear-gradient(90deg, transparent, var(--ink) 50%, transparent);
   }
 
   /* ---------- Navegação ---------- */
   .segmented{
     display:flex; gap:6px; background:var(--soft); border:1px solid var(--line);
-    border-radius:999px; padding:6px; max-width:560px; margin:30px auto 40px;
+    border-radius:999px; padding:6px; max-width:560px; margin:14px auto 22px;
     box-shadow:var(--shadow-sm);
   }
   .segmented button{
@@ -95,7 +96,7 @@
     font-size:clamp(2.4rem,6vw,3.4rem); letter-spacing:.03em; line-height:1.05;
     margin:0 0 8px; text-align:center;
   }
-  p.lead{ text-align:center; color:var(--muted); margin:0 auto 40px; max-width:560px; line-height:1.6; font-size:1.02rem; }
+  p.lead{ text-align:center; color:var(--muted); margin:0 auto 26px; max-width:560px; line-height:1.6; font-size:1.02rem; }
 
   /* ---------- Agendamento ---------- */
   .booking-grid{ display:grid; grid-template-columns:1fr 350px; gap:34px; align-items:start; }
