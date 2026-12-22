@@ -1,33 +1,25 @@
 {
-  "id": "./",
-  "name": "Atto Hair Studio — Agendamento",
+  "name": "Atto Hair Studio",
   "short_name": "Atto Hair",
-  "description": "Agendamento online e área profissional da Atto Hair Studio.",
+  "description": "Agendamento de horários — Atto Hair Studio",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#ffffff",
+  "theme_color": "#0a0a0a",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./logo.jpg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./logo.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
-    },
-    {
-      "src": "./icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
