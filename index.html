@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" />
   <title>Atto Hair Studio — Agendamento</title>
+
+  <!-- PWA & Instalação iOS / Android -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Atto Hair Studio" />
+  <meta name="application-name" content="Atto Hair Studio" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -90,7 +103,7 @@
       width: 100%;
       max-width: 780px;
       margin: 0 auto;
-      padding: 22px 16px 40px;
+      padding: calc(22px + env(safe-area-inset-top)) 16px 40px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -3249,6 +3262,13 @@
 
       if (!isRemote()) {
         $('demoBanner').classList.remove('hidden');
+      }
+
+      // Registro do Service Worker (PWA)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
       }
 
       // Splash de 2 segundos enquanto carrega os dados em paralelo
