@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atto-hair-studio-v1';
+const CACHE_NAME = 'atto-hair-studio-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,24 +8,18 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)))
-    )
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url))))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -33,10 +27,25 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Não intercepta Google Apps Script, Google Fonts ou links externos
   if (url.origin !== self.location.origin) return;
 
-  // Network-first: sempre busca a versão mais nova na Vercel e cai no cache se offline
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req.url, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match('./index.html').then((cached) => cached || caches.match('./') || Response.error())
+        )
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(req)
       .then((res) => {
@@ -47,11 +56,7 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() =>
-        caches.match(req).then((cached) => {
-          if (cached) return cached;
-          if (req.mode === 'navigate') return caches.match('./index.html');
-          return Response.error();
-        })
+        caches.match(req).then((cached) => cached || Response.error())
       )
   );
 });
