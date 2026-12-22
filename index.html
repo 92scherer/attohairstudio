@@ -147,6 +147,7 @@
       padding: 4px;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     .logo-btn img {
@@ -1144,7 +1145,7 @@
     const POLL_MS = 30000;
     const GET_TIMEOUT_MS = 12000;
     const POST_TIMEOUT_MS = 15000;
-    const READ_ONLY_ACTIONS = new Set(['public', 'barberLogin', 'barberData', 'ownerLogin', 'ownerData']);
+    const READ_ONLY_ACTIONS = new Set(['public', 'barberLogin', 'barberData', 'owner_login', 'ownerLogin', 'ownerData']);
 
     const state = {
       view: 'client',
@@ -1358,7 +1359,7 @@
           horario_fechamento: '20:00',
           intervalo_min: 30,
           dias_abertos: [1, 2, 3, 4, 5, 6],
-          senha_dono: 'atto2025'
+          senha_dono: '1234'
         },
         profissionais: [
           { id: 'prof_1', nome: 'Marcelo (Dono)', cpf: '11111111111', pin: '1234', comissao_pct: 100, is_dono: true, ativo: true },
@@ -1525,7 +1526,7 @@
         return { ok: true };
       }
 
-      if (action === 'ownerLogin' || action === 'ownerData') {
+      if (action === 'owner_login' || action === 'ownerLogin' || action === 'ownerData') {
         if (String(payload.senha_dono || '') !== String(db.config.senha_dono)) return { ok: false, error: 'Senha do dono incorreta.' };
         const { senha_dono, ...cfg } = db.config;
         return { ok: true, profissionais: db.profissionais, servicos: db.servicos, agendamentos: db.agendamentos, config: normalizeConfig(cfg) };
@@ -2090,7 +2091,7 @@
       if (!state.owner.senha) return false;
       const myEpoch = state.polling.epoch;
       try {
-        const res = await apiPost({ action: 'ownerData', senha_dono: state.owner.senha });
+        const res = await apiPost({ action: 'owner_login', senha_dono: state.owner.senha });
         if (silent && (state.polling.mutating > 0 || state.polling.epoch !== myEpoch)) return false;
         if (!res || !res.ok) {
           if (!silent) showToast((res && res.error) || 'Erro ao carregar dados.');
@@ -2326,7 +2327,7 @@
         const btn = $('btnOwnerLoginSubmit');
         btn.disabled = true; btn.textContent = 'Entrando...';
         try {
-          const res = await apiPost({ action: 'ownerLogin', senha_dono: senha });
+          const res = await apiPost({ action: 'owner_login', senha_dono: senha });
           if (!res || !res.ok) { showToast((res && res.error) || 'Senha incorreta.'); return; }
           state.owner.senha = senha;
           saveOwnerAuth();
