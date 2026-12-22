@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Atto Hair Studio — Agendamento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --surface-2: #EFEFEF;
+      --border: #E5E5E5;
+      --border-strong: #0A0A0A;
+      --text: #0A0A0A;
+      --muted: #666666;
+      --white: #FFFFFF;
+      --black: #0A0A0A;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Splash Screen (2 segundos) */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.45s ease;
+    }
+
+    #splashScreen.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splashScreen img {
+      width: min(260px, 68vw);
+      max-height: 240px;
+      object-fit: contain;
+      animation: splashPulse 1.4s ease-in-out infinite alternate;
+    }
+
+    .logo-fallback {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: #000;
+      text-align: center;
+      line-height: 1.05;
+    }
+
+    @keyframes splashPulse {
+      from { transform: scale(0.96); opacity: 0.88; }
+      to { transform: scale(1.02); opacity: 1; }
+    }
+
+    /* Container Principal */
+    .app-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cabeçalho com Logo Grande Centralizado */
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #logoBtn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    #logoBtn img {
+      width: min(260px, 68vw);
+      max-height: 180px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Ícones Instagram abaixo do Logo */
+    .social-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 20px;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 12px;
+      border: 1.5px solid var(--black);
+      border-radius: 999px;
+      color: var(--black);
+      background: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.18s, color 0.18s, transform 0.1s;
+    }
+
+    .social-btn:hover,
+    .social-btn:active {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .social-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .social-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.12;
+      text-align: left;
+    }
+
+    .social-meta small {
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.72;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Alternância Cliente / Profissional */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s;
+      touch-action: manipulation;
+    }
+
+    .mode-btn.active {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    /* Status Conexão */
+    .status-banner {
+      margin: 0 auto 16px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px dashed #BDBDBD;
+      font-size: 12px;
+      color: #333;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .status-banner.hidden { display: none; }
+
+    /* Seções / Cards */
+    .view { display: none; width: 100%; }
+    .view.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--black);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Botões Gerais */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--black);
+      cursor: pointer;
+      transition: all 0.16s;
+      touch-action: manipulation;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--black);
+      border-color: var(--border);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-block { width: 100%; }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    /* Inputs (font-size 16px evita zoom automático no Safari iOS) */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #222;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .input, .select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23000' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--black);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 0;
+    }
+
+    .checkbox-line input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #000000;
+      flex-shrink: 0;
+    }
+
+    /* Opções de Serviços / Profissionais */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--white);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.16s;
+      touch-action: manipulation;
+    }
+
+    .option-card:hover:not(:disabled) {
+      border-color: #999;
+    }
+
+    .option-card.selected {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .option-card:disabled {
+      opacity: 0.42;
+      background: var(--surface);
+      cursor: not-allowed;
+    }
+
+    .option-card .opt-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .option-card .opt-sub {
+      font-size: 12px;
+      opacity: 0.72;
+    }
+
+    .option-card .opt-price {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Faixa de Dias Rápidos */
+    .days-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-top: 12px;
+      scrollbar-width: none;
+    }
+
+    .days-strip::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      flex: 0 0 auto;
+      min-width: 68px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px;
+      background: var(--white);
+      color: var(--text);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .day-pill span { font-size: 11px; font-weight: 600; text-transform: uppercase; opacity: 0.68; }
+    .day-pill strong { font-size: 15px; font-weight: 800; }
+
+    .day-pill.selected {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    /* Grade de Horários */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .slot-btn {
+      padding: 11px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      touch-action: manipulation;
+    }
+
+    .slot-btn:hover:not(:disabled) { border-color: var(--black); }
+
+    .slot-btn.selected {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .slot-btn:disabled {
+      opacity: 0.3;
+      text-decoration: line-through;
+      background: var(--surface);
+      cursor: not-allowed;
+    }
+
+    /* Resumo Cliente */
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-row span:first-child { color: var(--muted); }
+    .summary-row strong { text-align: right; }
+
+    .summary-total {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* Painel Admin (Barbeiro e Dono) */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--surface-2);
+      color: var(--black);
+      border: 1px solid var(--border);
+    }
+
+    .badge-dark {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .badge-muted {
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .subtabs {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .subtabs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .subtabs-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    /* Cards de Métricas Financeiras */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--white);
+    }
+
+    .metric-card.dark {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .metric-card small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      opacity: 0.68;
+      margin-bottom: 6px;
+    }
+
+    .metric-card strong {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Listas de Itens */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* Tabela Resumo Dono */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Grade Dias da Semana Config */
+    .days-check-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .day-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .day-chip input { accent-color: #000; }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0, 0, 0, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--white);
+      color: var(--text);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-box h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .success-check {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--black);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      z-index: 3000;
+      background: var(--black);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Rodapé */
+    .footer {
+      text-align: center;
+      padding: 22px 16px 26px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: auto;
+    }
+
+    .footer a {
+      color: var(--black);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .footer a:hover { border-bottom-color: var(--black); }
+
+    .hidden { display: none !important; }
+
+    /* Responsivo */
+    @media (max-width: 560px) {
+      .option-grid { grid-template-columns: 1fr; }
+      .slots-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .subtabs-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-2 { grid-template-columns: 1fr; }
+      .days-check-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .card { padding: 16px; }
+      .metric-card strong { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen 2s -->
+  <div id="splashScreen" aria-label="Carregando Atto Hair Studio">
+    <img src="logo.jpg" alt="Atto Hair Studio" onerror="this.outerHTML='<div class=&quot;logo-fallback&quot;>Atto<br>Hair Studio</div>'">
+  </div>
+
+  <main class="app-wrap">
+    <!-- Cabeçalho Principal -->
+    <header class="hero-header">
+      <button type="button" id="logoBtn" aria-label="Logo Atto Hair Studio">
+        <img src="logo.jpg" alt="Atto Hair Studio" onerror="this.outerHTML='<div class=&quot;logo-fallback&quot;>Atto<br>Hair Studio</div>'">
+      </button>
+
+      <!-- Dois ícones do Instagram -->
+      <div class="social-row">
+        <a class="social-btn" href="https://www.instagram.com/attohairstudio_/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span class="social-meta">
+            <small>Barbearia</small>
+            <span>@attohairstudio_</span>
+          </span>
+        </a>
+        <a class="social-btn" href="https://www.instagram.com/attohairschool/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span class="social-meta">
+            <small>Escola</small>
+            <span>@attohairschool</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Alternador de Modos -->
+      <nav class="mode-switch" aria-label="Modo do sistema">
+        <button type="button" class="mode-btn active" id="navClient">Agendar Horário</button>
+        <button type="button" class="mode-btn" id="navBarber">Área do Profissional</button>
+      </nav>
+    </header>
+
+    <div id="demoBanner" class="status-banner hidden">
+      Modo demonstração local ativo. Cole a URL do seu Apps Script em <strong>CONFIG.API_URL</strong> no código para sincronizar com o Google Drive.
+    </div>
+
+    <!-- ==================== MODO CLIENTE ==================== -->
+    <section id="viewClient" class="view active">
+      <div class="card">
+        <div class="card-title">
+          <span class="step-label"><span class="step-badge">1</span>Escolha o serviço</span>
+        </div>
+        <div id="clientServices" class="option-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="step-label"><span class="step-badge">2</span>Escolha o dia</span>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <input type="date" id="clientDate" class="input" />
+        </div>
+        <div id="clientQuickDays" class="days-strip"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="step-label"><span class="step-badge">3</span>Escolha o horário</span>
+        </div>
+        <div id="clientSlots" class="slots-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="step-label"><span class="step-badge">4</span>Escolha o profissional</span>
+        </div>
+        <div id="clientBarbers" class="option-grid"></div>
+      </div>
+
+      <form id="clientBookingForm" class="card">
+        <div class="card-title">
+          <span class="step-label"><span class="step-badge">5</span>Seus dados</span>
+        </div>
+        <div class="field">
+          <label for="cliNome">Nome completo</label>
+          <input type="text" id="cliNome" class="input" placeholder="Ex.: João Silva" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="cliWhatsapp">WhatsApp</label>
+            <input type="tel" id="cliWhatsapp" class="input" placeholder="(51) 99999-9999" inputmode="tel" maxlength="15" required />
+          </div>
+          <div class="field">
+            <label for="cliEmail">E-mail</label>
+            <input type="email" id="cliEmail" class="input" placeholder="seuemail@exemplo.com" required />
+          </div>
+        </div>
+
+        <div id="clientSummary" class="summary-box hidden"></div>
+
+        <button type="submit" id="btnClientSubmit" class="btn btn-primary btn-block">
+          Confirmar Agendamento
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== MODO PROFISSIONAL ==================== -->
+    <section id="viewBarber" class="view">
+      <!-- Login Barbeiro -->
+      <div id="barberLoginCard" class="card" style="max-width:460px; margin:0 auto;">
+        <div class="card-title">Área do Profissional</div>
+        <p class="item-meta" style="margin-bottom:14px;">Entre com seu CPF e senha de 4 dígitos para acessar sua agenda, faturamento e novos agendamentos.</p>
+        <form id="barberLoginForm">
+          <div class="field">
+            <label for="bLoginCpf">CPF</label>
+            <input type="text" id="bLoginCpf" class="input" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" required />
+          </div>
+          <div class="field">
+            <label for="bLoginPin">Senha (4 dígitos)</label>
+            <input type="password" id="bLoginPin" class="input" placeholder="••••" inputmode="numeric" maxlength="4" pattern="\d{4}" required />
+          </div>
+          <button type="submit" id="btnBarberLogin" class="btn btn-primary btn-block" style="margin-top:6px;">
+            Entrar
+          </button>
+        </form>
+      </div>
+
+      <!-- Painel Barbeiro -->
+      <div id="barberDashboard" class="hidden">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h2 id="barberGreeting">Profissional</h2>
+              <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge badge-dark" id="barberCommBadge">Comissão: 0%</span>
+                <span class="badge" id="barberRoleBadge">Barbeiro</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnBarberRefresh">Atualizar</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnBarberLogout">Sair</button>
+            </div>
+          </div>
+
+          <div class="subtabs subtabs-3">
+            <button type="button" class="tab-btn active" data-btab="agenda">Agenda</button>
+            <button type="button" class="tab-btn" data-btab="finance">Faturamento</button>
+            <button type="button" class="tab-btn" data-btab="new">Agendar</button>
+          </div>
+
+          <!-- Aba Agenda Barbeiro -->
+          <div id="bTabAgenda">
+            <div class="row-2" style="margin-bottom:12px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="bFilterDate">Filtrar por data</label>
+                <input type="date" id="bFilterDate" class="input" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="bFilterStatus">Status</label>
+                <select id="bFilterStatus" class="select">
+                  <option value="all">Todos</option>
+                  <option value="Agendado">Agendados</option>
+                  <option value="Concluído">Concluídos</option>
+                  <option value="Bloqueado">Bloqueados</option>
+                  <option value="Cancelado">Cancelados</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnBClearFilter">Mostrar todos os dias</button>
+            </div>
+            <div id="bAgendaList" class="item-list"></div>
+          </div>
+
+          <!-- Aba Faturamento Barbeiro -->
+          <div id="bTabFinance" class="hidden">
+            <div class="btn-grid-4" style="margin-bottom:12px;" id="bPeriodBar">
+              <button type="button" class="tab-btn active" data-bperiod="diario">Diário</button>
+              <button type="button" class="tab-btn" data-bperiod="semanal">Semanal</button>
+              <button type="button" class="tab-btn" data-bperiod="quinzenal">Quinzenal</button>
+              <button type="button" class="tab-btn" data-bperiod="mensal">Mensal</button>
+            </div>
+            <div class="row-2" style="margin-bottom:12px; align-items:end;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="bRefDate">Data de referência</label>
+                <input type="date" id="bRefDate" class="input" />
+              </div>
+              <div style="padding:12px; background:var(--surface); border-radius:10px; border:1px solid var(--border); font-size:12px; font-weight:600; text-align:center;" id="bPeriodLabel"></div>
+            </div>
+            <div id="bMetrics" class="metrics-grid"></div>
+            <div class="card-title" style="margin-top:8px;">Atendimentos do período</div>
+            <div id="bPeriodList" class="item-list"></div>
+          </div>
+
+          <!-- Aba Novo Agendamento Barbeiro -->
+          <div id="bTabNew" class="hidden">
+            <form id="bNewForm">
+              <div class="btn-grid-2" style="margin-bottom:14px;">
+                <button type="button" class="tab-btn active" id="bModeBooking">Agendar Cliente</button>
+                <button type="button" class="tab-btn" id="bModeBlock">Bloquear Horário</button>
+              </div>
+              <input type="hidden" id="bNewType" value="booking" />
+
+              <div id="bNewServiceWrap" class="field">
+                <label for="bNewService">Serviço</label>
+                <select id="bNewService" class="select"></select>
+              </div>
+
+              <div id="bNewBlockDurWrap" class="field hidden">
+                <label for="bNewBlockDur">Duração do bloqueio</label>
+                <select id="bNewBlockDur" class="select">
+                  <option value="30">30 minutos</option>
+                  <option value="60">1 hora</option>
+                  <option value="90">1h 30min</option>
+                  <option value="120">2 horas</option>
+                  <option value="240">4 horas</option>
+                </select>
+              </div>
+
+              <div class="row-2">
+                <div class="field">
+                  <label for="bNewDate">Data</label>
+                  <input type="date" id="bNewDate" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="bNewTime">Horário</label>
+                  <input type="time" id="bNewTime" class="input" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="bNewNome" id="bNewNomeLabel">Nome do cliente</label>
+                <input type="text" id="bNewNome" class="input" placeholder="Ex.: Carlos Souza" required />
+              </div>
+
+              <div id="bNewClientExtras">
+                <div class="row-2">
+                  <div class="field">
+                    <label for="bNewWhats">WhatsApp (opcional)</label>
+                    <input type="tel" id="bNewWhats" class="input" placeholder="(51) 99999-9999" inputmode="tel" maxlength="15" />
+                  </div>
+                  <div class="field">
+                    <label for="bNewEmail">E-mail (opcional)</label>
+                    <input type="email" id="bNewEmail" class="input" placeholder="cliente@exemplo.com" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="bNewStatus">Status inicial</label>
+                  <select id="bNewStatus" class="select">
+                    <option value="Agendado">Agendado</option>
+                    <option value="Concluído">Concluído (já atendido)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" id="btnBNewSubmit" class="btn btn-primary btn-block" style="margin-top:8px;">
+                Salvar na Agenda
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL DO DONO ==================== -->
+    <section id="viewOwner" class="view">
+      <div class="card">
+        <div class="panel-header">
+          <div>
+            <h2>Painel do Proprietário</h2>
+            <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-dark" id="ownerConnBadge">Drive</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnOwnerRefresh">Atualizar</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnOwnerLogout">Sair</button>
+          </div>
+        </div>
+
+        <div class="subtabs subtabs-4">
+          <button type="button" class="tab-btn active" data-otab="profs">Profissionais</button>
+          <button type="button" class="tab-btn" data-otab="services">Serviços</button>
+          <button type="button" class="tab-btn" data-otab="finance">Agenda & Caixa</button>
+          <button type="button" class="tab-btn" data-otab="config">Configuração</button>
+        </div>
+
+        <!-- Aba Profissionais -->
+        <div id="oTabProfs">
+          <form id="oProfForm" style="background:var(--surface); padding:16px; border-radius:12px; margin-bottom:16px; border:1px solid var(--border);">
+            <div class="card-title" style="margin-bottom:10px;" id="oProfFormTitle">Cadastrar Profissional</div>
+            <input type="hidden" id="oProfId" />
+            <div class="row-2">
+              <div class="field">
+                <label for="oProfNome">Nome completo</label>
+                <input type="text" id="oProfNome" class="input" placeholder="Ex.: Lucas Martins" required />
+              </div>
+              <div class="field">
+                <label for="oProfCpf">CPF (usuário)</label>
+                <input type="text" id="oProfCpf" class="input" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" required />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="oProfPin">Senha (4 dígitos)</label>
+                <input type="text" id="oProfPin" class="input" placeholder="1234" inputmode="numeric" maxlength="4" pattern="\d{4}" required />
+              </div>
+              <div class="field">
+                <label for="oProfComissao">Comissão (%)</label>
+                <input type="number" id="oProfComissao" class="input" min="0" max="100" step="0.5" placeholder="50" required />
+              </div>
+            </div>
+            <label class="checkbox-line">
+              <input type="checkbox" id="oProfIsDono" />
+              Este profissional é o Dono (aplica o valor do dono nos serviços)
+            </label>
+            <label class="checkbox-line">
+              <input type="checkbox" id="oProfAtivo" checked />
+              Profissional ativo para agendamentos
+            </label>
+            <div class="btn-grid-2" style="margin-top:10px;">
+              <button type="submit" id="btnOProfSave" class="btn btn-primary">Salvar Profissional</button>
+              <button type="button" id="btnOProfCancel" class="btn btn-outline">Limpar Formulário</button>
+            </div>
+          </form>
+
+          <div id="oProfsList" class="item-list"></div>
+        </div>
+
+        <!-- Aba Serviços -->
+        <div id="oTabServices" class="hidden">
+          <form id="oServForm" style="background:var(--surface); padding:16px; border-radius:12px; margin-bottom:16px; border:1px solid var(--border);">
+            <div class="card-title" style="margin-bottom:10px;" id="oServFormTitle">Cadastrar Serviço</div>
+            <input type="hidden" id="oServId" />
+            <div class="row-2">
+              <div class="field">
+                <label for="oServNome">Nome do serviço</label>
+                <input type="text" id="oServNome" class="input" placeholder="Ex.: Corte Degradê" required />
+              </div>
+              <div class="field">
+                <label for="oServDuracao">Duração (minutos)</label>
+                <input type="number" id="oServDuracao" class="input" min="10" max="240" step="5" value="30" required />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="oServValorDono">Valor do Dono (R$)</label>
+                <input type="number" id="oServValorDono" class="input" min="0" step="0.01" placeholder="60.00" required />
+              </div>
+              <div class="field" id="oServValorBarbeiroWrap">
+                <label for="oServValorBarbeiro">Valor dos Demais Barbeiros (R$)</label>
+                <input type="number" id="oServValorBarbeiro" class="input" min="0" step="0.01" placeholder="50.00" />
+              </div>
+            </div>
+            <label class="checkbox-line">
+              <input type="checkbox" id="oServDiffPrice" checked />
+              Cobrar valor diferente para os demais barbeiros
+            </label>
+            <label class="checkbox-line">
+              <input type="checkbox" id="oServAtivo" checked />
+              Serviço ativo no sistema
+            </label>
+            <div class="btn-grid-2" style="margin-top:10px;">
+              <button type="submit" id="btnOServSave" class="btn btn-primary">Salvar Serviço</button>
+              <button type="button" id="btnOServCancel" class="btn btn-outline">Limpar Formulário</button>
+            </div>
+          </form>
+
+          <div id="oServicesList" class="item-list"></div>
+        </div>
+
+        <!-- Aba Agenda & Caixa (Dono) -->
+        <div id="oTabFinance" class="hidden">
+          <div class="btn-grid-4" style="margin-bottom:12px;" id="oPeriodBar">
+            <button type="button" class="tab-btn active" data-operiod="diario">Diário</button>
+            <button type="button" class="tab-btn" data-operiod="semanal">Semanal</button>
+            <button type="button" class="tab-btn" data-operiod="quinzenal">Quinzenal</button>
+            <button type="button" class="tab-btn" data-operiod="mensal">Mensal</button>
+          </div>
+          <div class="row-2" style="margin-bottom:12px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="oRefDate">Data de referência</label>
+              <input type="date" id="oRefDate" class="input" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="oProfFilter">Profissional</label>
+              <select id="oProfFilter" class="select"></select>
+            </div>
+          </div>
+          <div style="padding:10px 12px; background:var(--surface); border-radius:10px; border:1px solid var(--border); font-size:12px; font-weight:600; text-align:center; margin-bottom:12px;" id="oPeriodLabel"></div>
+
+          <div id="oMetrics" class="metrics-grid"></div>
+          <div id="oBreakdownWrap" class="table-wrap"></div>
+
+          <div class="card-title">Agendamentos do período</div>
+          <div id="oAgendaList" class="item-list"></div>
+        </div>
+
+        <!-- Aba Configuração -->
+        <div id="oTabConfig" class="hidden">
+          <form id="oConfigForm">
+            <div class="row-2">
+              <div class="field">
+                <label for="oCfgAbertura">Horário de abertura</label>
+                <input type="time" id="oCfgAbertura" class="input" required />
+              </div>
+              <div class="field">
+                <label for="oCfgFechamento">Horário de fechamento</label>
+                <input type="time" id="oCfgFechamento" class="input" required />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="oCfgIntervalo">Intervalo da grade (min)</label>
+                <select id="oCfgIntervalo" class="select">
+                  <option value="15">15 min</option>
+                  <option value="20">20 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="oCfgSenhaDono">Nova senha do dono (opcional)</label>
+                <input type="password" id="oCfgSenhaDono" class="input" placeholder="Manter atual" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:4px;">
+              <label>Dias de atendimento</label>
+              <div class="days-check-grid" id="oCfgDays">
+                <label class="day-chip"><input type="checkbox" value="0">Dom</label>
+                <label class="day-chip"><input type="checkbox" value="1">Seg</label>
+                <label class="day-chip"><input type="checkbox" value="2">Ter</label>
+                <label class="day-chip"><input type="checkbox" value="3">Qua</label>
+                <label class="day-chip"><input type="checkbox" value="4">Qui</label>
+                <label class="day-chip"><input type="checkbox" value="5">Sex</label>
+                <label class="day-chip"><input type="checkbox" value="6">Sáb</label>
+              </div>
+            </div>
+            <button type="submit" id="btnOCfgSave" class="btn btn-primary btn-block" style="margin-top:14px;">
+              Salvar Configurações
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="footer">
+    desenvolvido por <a href="https://www.instagram.com/kikyscherer/" target="_blank" rel="noopener noreferrer">Kiky Scherer</a>
+  </footer>
+
+  <!-- Modal Senha do Dono -->
+  <div class="modal-backdrop" id="ownerPinModal">
+    <div class="modal-box">
+      <h3>Acesso do Dono</h3>
+      <p>Digite a senha administrativa para cadastrar profissionais, comissões e serviços.</p>
+      <form id="ownerPinForm">
+        <div class="field">
+          <label for="ownerPinInput">Senha</label>
+          <input type="password" id="ownerPinInput" class="input" inputmode="numeric" placeholder="••••" required />
+        </div>
+        <div class="btn-grid-2" style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Entrar</button>
+          <button type="button" class="btn btn-outline" id="btnCloseOwnerModal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Confirmação Cliente -->
+  <div class="modal-backdrop" id="successModal">
+    <div class="modal-box" style="text-align:center;">
+      <div class="success-check">✓</div>
+      <h3>Agendamento Confirmado!</h3>
+      <p style="margin-bottom:12px;">Seu horário foi reservado com sucesso.</p>
+      <div id="successSummary" class="summary-box" style="text-align:left;"></div>
+      <button type="button" class="btn btn-primary btn-block" id="btnCloseSuccessModal">Concluir</button>
+    </div>
+  </div>
+
+  <!-- Modal Confirmação Exclusão -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmText">Deseja realmente continuar?</p>
+      <div class="btn-grid-2">
+        <button type="button" class="btn btn-primary" id="btnConfirmOk">Confirmar</button>
+        <button type="button" class="btn btn-outline" id="btnConfirmCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURAÇÃO PRINCIPAL
+       Conectado ao Google Apps Script / Google Drive
+    ===================================================================== */
+    const CONFIG = {
+      API_URL: 'https://script.google.com/macros/s/AKfycbxE6_QZ2JNT4zaJGn33AF1dQZOufgn27CIItrF2NtR3IBaAoXAK-nhSf72nKe1rghk2Pg/exec',
+      LOCAL_KEY: 'atto_hair_studio_demo_v1'
+    };
+
+    const state = {
+      publicData: {
+        servicos: [],
+        profissionais: [],
+        ocupados: [],
+        config: {
+          horario_abertura: '09:00',
+          horario_fechamento: '20:00',
+          intervalo_min: 30,
+          dias_abertos: [1, 2, 3, 4, 5, 6]
+        }
+      },
+      bookingSel: {
+        servico_id: '',
+        data: '',
+        hora: '',
+        profissional_id: ''
+      },
+      barber: {
+        cpf: '',
+        senha: '',
+        profissional: null,
+        agendamentos: [],
+        servicos: [],
+        period: 'diario',
+        tab: 'agenda'
+      },
+      owner: {
+        senha: '',
+        profissionais: [],
+        servicos: [],
+        agendamentos: [],
+        period: 'diario',
+        tab: 'profs'
+      },
+      logoTaps: [],
+      confirmCallback: null
+    };
+
+    const isRemote = () => CONFIG.API_URL.trim().startsWith('https://script.google.com/');
+
+    /* ==================== HELPERS ==================== */
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function openConfirm(title, text, onConfirm) {
+      $('confirmTitle').textContent = title;
+      $('confirmText').textContent = text;
+      state.confirmCallback = onConfirm;
+      $('confirmModal').classList.add('open');
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseDateLocal(str) {
+      const [y, m, d] = String(str || '').split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function addDays(dateStr, offset) {
+      const d = parseDateLocal(dateStr);
+      d.setDate(d.getDate() + offset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateBR(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return str || '';
+      const [y, m, d] = str.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatShortBR(str) {
+      const [, m, d] = str.split('-');
+      return `${d}/${m}`;
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function onlyDigits(s) {
+      return String(s || '').replace(/\D/g, '');
+    }
+
+    function maskCPF(s) {
+      const d = onlyDigits(s).slice(0, 11);
+      return d
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    }
+
+    function maskPhone(s) {
+      const d = onlyDigits(s).slice(0, 11);
+      if (d.length <= 10) {
+        return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4})(\d)/, '$1-$2');
+      }
+      return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2');
+    }
+
+    function timeToMin(hhmm) {
+      const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function minToTime(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function hasOverlap(list, profId, dateStr, horaStr, duracaoMin, ignoreId = null) {
+      const startA = timeToMin(horaStr);
+      const endA = startA + Number(duracaoMin || 30);
+      return list.some(b => {
+        if (ignoreId && b.id === ignoreId) return false;
+        if (b.status === 'Cancelado') return false;
+        if (b.profissional_id !== profId || b.data !== dateStr) return false;
+        const startB = timeToMin(b.hora);
+        const endB = startB + Number(b.duracao_min || 30);
+        return startA < endB && startB < endA;
+      });
+    }
+
+    function getServicePriceForProf(service, prof) {
+      if (!service) return 0;
+      return prof && prof.is_dono ? Number(service.valor_dono) : Number(service.valor_barbeiro);
+    }
+
+    function getPeriodRange(refDateStr, period) {
+      const ref = parseDateLocal(refDateStr || todayStr());
+      const y = ref.getFullYear();
+      const m = ref.getMonth();
+      const day = ref.getDate();
+      const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+      if (period === 'diario') {
+        const s = fmt(ref);
+        return { start: s, end: s, label: `Dia ${formatDateBR(s)}` };
+      }
+      if (period === 'semanal') {
+        const dow = ref.getDay();
+        const mondayDiff = dow === 0 ? -6 : 1 - dow;
+        const start = new Date(y, m, day + mondayDiff);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        return { start: fmt(start), end: fmt(end), label: `${formatShortBR(fmt(start))} a ${formatShortBR(fmt(end))}` };
+      }
+      if (period === 'quinzenal') {
+        if (day <= 15) {
+          const s = fmt(new Date(y, m, 1));
+          const e = fmt(new Date(y, m, 15));
+          return { start: s, end: e, label: `${formatShortBR(s)} a ${formatShortBR(e)}` };
+        }
+        const last = new Date(y, m + 1, 0).getDate();
+        const s = fmt(new Date(y, m, 16));
+        const e = fmt(new Date(y, m, last));
+        return { start: s, end: e, label: `${formatShortBR(s)} a ${formatShortBR(e)}` };
+      }
+      // mensal
+      const last = new Date(y, m + 1, 0).getDate();
+      const s = fmt(new Date(y, m, 1));
+      const e = fmt(new Date(y, m, last));
+      const monthName = ref.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      return { start: s, end: e, label: monthName.charAt(0).toUpperCase() + monthName.slice(1) };
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    /* ==================== BANCO LOCAL (MODO DEMO) ==================== */
+    function loadLocalDB() {
+      const raw = localStorage.getItem(CONFIG.LOCAL_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      const initial = {
+        config: {
+          senha_dono: '1234',
+          horario_abertura: '09:00',
+          horario_fechamento: '20:00',
+          intervalo_min: 30,
+          dias_abertos: [1, 2, 3, 4, 5, 6]
+        },
+        profissionais: [
+          { id: 'prof_dono_1', nome: 'Dono Atto', cpf: '00000000000', senha: '1234', comissao_pct: 100, is_dono: true, ativo: true },
+          { id: 'prof_barb_2', nome: 'Barbeiro Exemplo', cpf: '11111111111', senha: '1111', comissao_pct: 50, is_dono: false, ativo: true }
+        ],
+        servicos: [
+          { id: 'srv_corte', nome: 'Corte', duracao_min: 30, valor_dono: 60, valor_barbeiro: 50, ativo: true },
+          { id: 'srv_barba', nome: 'Barba', duracao_min: 30, valor_dono: 40, valor_barbeiro: 35, ativo: true },
+          { id: 'srv_combo', nome: 'Corte + Barba', duracao_min: 60, valor_dono: 95, valor_barbeiro: 80, ativo: true }
+        ],
+        agendamentos: []
+      };
+      localStorage.setItem(CONFIG.LOCAL_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveLocalDB(db) {
+      localStorage.setItem(CONFIG.LOCAL_KEY, JSON.stringify(db));
+    }
+
+    function localPublicSnapshot(db) {
+      return {
+        ok: true,
+        servicos: db.servicos.filter(s => s.ativo),
+        profissionais: db.profissionais.filter(p => p.ativo).map(p => ({ id: p.id, nome: p.nome, is_dono: p.is_dono })),
+        ocupados: db.agendamentos.filter(b => b.status !== 'Cancelado').map(b => ({
+          data: b.data, hora: b.hora, duracao_min: b.duracao_min, profissional_id: b.profissional_id, status: b.status
+        })),
+        config: {
+          horario_abertura: db.config.horario_abertura,
+          horario_fechamento: db.config.horario_fechamento,
+          intervalo_min: Number(db.config.intervalo_min) || 30,
+          dias_abertos: db.config.dias_abertos
+        }
+      };
+    }
+
+    function localBarberSnapshot(db, prof) {
+      return {
+        ok: true,
+        profissional: { id: prof.id, nome: prof.nome, cpf: prof.cpf, comissao_pct: prof.comissao_pct, is_dono: prof.is_dono },
+        agendamentos: db.agendamentos.filter(b => b.profissional_id === prof.id).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora)),
+        servicos: db.servicos.filter(s => s.ativo),
+        config: { ...db.config }
+      };
+    }
+
+    function localOwnerSnapshot(db) {
+      return {
+        ok: true,
+        profissionais: [...db.profissionais],
+        servicos: [...db.servicos],
+        agendamentos: [...db.agendamentos].sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora)),
+        config: {
+          horario_abertura: db.config.horario_abertura,
+          horario_fechamento: db.config.horario_fechamento,
+          intervalo_min: Number(db.config.intervalo_min) || 30,
+          dias_abertos: db.config.dias_abertos
+        }
+      };
+    }
+
+    async function localDispatch(payload) {
+      const db = loadLocalDB();
+      const action = payload.action;
+
+      if (action === 'public') return localPublicSnapshot(db);
+
+      if (action === 'create_booking') {
+        const serv = db.servicos.find(s => s.id === payload.servico_id && s.ativo);
+        const prof = db.profissionais.find(p => p.id === payload.profissional_id && p.ativo);
+        if (!serv || !prof) return { ok: false, error: 'Serviço ou profissional inválido.' };
+        if (hasOverlap(db.agendamentos, prof.id, payload.data, payload.hora, serv.duracao_min)) {
+          return { ok: false, error: 'Este horário acabou de ser ocupado.' };
+        }
+        const valor = getServicePriceForProf(serv, prof);
+        const b = {
+          id: 'ag_' + Math.random().toString(36).slice(2, 10),
+          data: payload.data,
+          hora: payload.hora,
+          duracao_min: serv.duracao_min,
+          servico_id: serv.id,
+          servico_nome: serv.nome,
+          profissional_id: prof.id,
+          profissional_nome: prof.nome,
+          valor,
+          comissao_pct: prof.comissao_pct,
+          comissao_valor: round2(valor * (prof.comissao_pct / 100)),
+          cliente_nome: payload.cliente_nome,
+          cliente_whatsapp: payload.cliente_whatsapp,
+          cliente_email: payload.cliente_email,
+          status: 'Agendado',
+          origem: 'Cliente'
+        };
+        db.agendamentos.push(b);
+        saveLocalDB(db);
+        return { ...localPublicSnapshot(db), booking: b };
+      }
+
+      if (action === 'barber_login' || action === 'barber_refresh') {
+        const cpf = onlyDigits(payload.cpf).padStart(11, '0').slice(-11);
+        const pin = onlyDigits(payload.senha).padStart(4, '0').slice(-4);
+        const prof = db.profissionais.find(p => p.ativo && p.cpf === cpf && p.senha === pin);
+        if (!prof) return { ok: false, error: 'CPF ou senha de 4 dígitos inválidos.' };
+        return localBarberSnapshot(db, prof);
+      }
+
+      if (action === 'barber_create_booking') {
+        const cpf = onlyDigits(payload.cpf).padStart(11, '0').slice(-11);
+        const pin = onlyDigits(payload.senha).padStart(4, '0').slice(-4);
+        const prof = db.profissionais.find(p => p.ativo && p.cpf === cpf && p.senha === pin);
+        if (!prof) return { ok: false, error: 'Sessão inválida.' };
+        const isBlock = payload.status === 'Bloqueado';
+        const serv = !isBlock ? db.servicos.find(s => s.id === payload.servico_id) : null;
+        if (!isBlock && !serv) return { ok: false, error: 'Serviço inválido.' };
+        const dur = isBlock ? Number(payload.duracao_min || 30) : serv.duracao_min;
+        if (hasOverlap(db.agendamentos, prof.id, payload.data, payload.hora, dur)) {
+          return { ok: false, error: 'Conflito de horário na agenda.' };
+        }
+        const valor = isBlock ? 0 : getServicePriceForProf(serv, prof);
+        db.agendamentos.push({
+          id: 'ag_' + Math.random().toString(36).slice(2, 10),
+          data: payload.data,
+          hora: payload.hora,
+          duracao_min: dur,
+          servico_id: isBlock ? '' : serv.id,
+          servico_nome: isBlock ? 'Bloqueio de Agenda' : serv.nome,
+          profissional_id: prof.id,
+          profissional_nome: prof.nome,
+          valor,
+          comissao_pct: isBlock ? 0 : prof.comissao_pct,
+          comissao_valor: isBlock ? 0 : round2(valor * (prof.comissao_pct / 100)),
+          cliente_nome: isBlock ? (payload.cliente_nome || 'Horário Bloqueado') : payload.cliente_nome,
+          cliente_whatsapp: payload.cliente_whatsapp || '',
+          cliente_email: payload.cliente_email || '',
+          status: payload.status || 'Agendado',
+          origem: 'Profissional'
+        });
+        saveLocalDB(db);
+        return { ...localBarberSnapshot(db, prof), message: isBlock ? 'Horário bloqueado.' : 'Agendamento salvo.' };
+      }
+
+      if (action === 'barber_update_status') {
+        const cpf = onlyDigits(payload.cpf).padStart(11, '0').slice(-11);
+        const pin = onlyDigits(payload.senha).padStart(4, '0').slice(-4);
+        const prof = db.profissionais.find(p => p.ativo && p.cpf === cpf && p.senha === pin);
+        if (!prof) return { ok: false, error: 'Sessão inválida.' };
+        const target = db.agendamentos.find(b => b.id === payload.id && b.profissional_id === prof.id);
+        if (!target) return { ok: false, error: 'Agendamento não encontrado.' };
+        target.status = payload.status;
+        if (payload.status === 'Bloqueado') { target.valor = 0; target.comissao_valor = 0; }
+        saveLocalDB(db);
+        return { ...localBarberSnapshot(db, prof), message: 'Status atualizado.' };
+      }
+
+      // Owner actions
+      if (String(payload.owner_senha || '').trim() !== String(db.config.senha_dono || '1234')) {
+        return { ok: false, error: 'Senha do proprietário incorreta.' };
+      }
+
+      if (action === 'owner_login' || action === 'owner_refresh') return localOwnerSnapshot(db);
+
+      if (action === 'owner_save_professional') {
+        const cpf = onlyDigits(payload.cpf).padStart(11, '0').slice(-11);
+        if (db.profissionais.some(p => p.cpf === cpf && p.id !== payload.id)) {
+          return { ok: false, error: 'CPF já cadastrado para outro profissional.' };
+        }
+        const obj = {
+          id: payload.id || 'prof_' + Math.random().toString(36).slice(2, 10),
+          nome: payload.nome,
+          cpf,
+          senha: onlyDigits(payload.senha).padStart(4, '0').slice(-4),
+          comissao_pct: round2(Number(payload.comissao_pct || 0)),
+          is_dono: !!payload.is_dono,
+          ativo: !!payload.ativo
+        };
+        const idx = db.profissionais.findIndex(p => p.id === obj.id);
+        if (idx >= 0) db.profissionais[idx] = obj;
+        else db.profissionais.push(obj);
+        saveLocalDB(db);
+        return { ...localOwnerSnapshot(db), message: idx >= 0 ? 'Profissional atualizado.' : 'Profissional cadastrado.' };
+      }
+
+      if (action === 'owner_delete_professional') {
+        db.profissionais = db.profissionais.filter(p => p.id !== payload.id);
+        saveLocalDB(db);
+        return { ...localOwnerSnapshot(db), message: 'Profissional removido.' };
+      }
+
+      if (action === 'owner_save_service') {
+        const vd = round2(Number(payload.valor_dono || 0));
+        const obj = {
+          id: payload.id || 'srv_' + Math.random().toString(36).slice(2, 10),
+          nome: payload.nome,
+          duracao_min: Number(payload.duracao_min || 30),
+          valor_dono: vd,
+          valor_barbeiro: payload.diferenciar_valor ? round2(Number(payload.valor_barbeiro || 0)) : vd,
+          ativo: !!payload.ativo
+        };
+        const idx = db.servicos.findIndex(s => s.id === obj.id);
+        if (idx >= 0) db.servicos[idx] = obj;
+        else db.servicos.push(obj);
+        saveLocalDB(db);
+        return { ...localOwnerSnapshot(db), message: idx >= 0 ? 'Serviço atualizado.' : 'Serviço cadastrado.' };
+      }
+
+      if (action === 'owner_delete_service') {
+        db.servicos = db.servicos.filter(s => s.id !== payload.id);
+        saveLocalDB(db);
+        return { ...localOwnerSnapshot(db), message: 'Serviço removido.' };
+      }
+
+      if (action === 'owner_update_status') {
+        const target = db.agendamentos.find(b => b.id === payload.id);
+        if (!target) return { ok: false, error: 'Agendamento não encontrado.' };
+        target.status = payload.status;
+        if (payload.status === 'Bloqueado') { target.valor = 0; target.comissao_valor = 0; }
+        saveLocalDB(db);
+        return { ...localOwnerSnapshot(db), message: 'Status atualizado.' };
+      }
+
+      if (action === 'owner_delete_booking') {
+        db.agendamentos = db.agendamentos.filter(b => b.id !== payload.id);
+        saveLocalDB(db);
+        return { ...localOwnerSnapshot(db), message: 'Agendamento excluído.' };
+      }
+
+      if (action === 'owner_save_config') {
+        db.config.horario_abertura = payload.horario_abertura;
+        db.config.horario_fechamento = payload.horario_fechamento;
+        db.config.intervalo_min = Number(payload.intervalo_min || 30);
+        db.config.dias_abertos = payload.dias_abertos;
+        if (payload.nova_senha_dono) db.config.senha_dono = String(payload.nova_senha_dono).trim();
+        saveLocalDB(db);
+        return { ...localOwnerSnapshot(db), message: 'Configurações salvas.' };
+      }
+
+      return { ok: false, error: 'Ação inválida.' };
+    }
+
+    /* ==================== API CALLER ==================== */
+    async function apiGetPublic() {
+      if (!isRemote()) return localDispatch({ action: 'public' });
+      const res = await fetch(`${CONFIG.API_URL}?action=public&t=${Date.now()}`, { redirect: 'follow' });
+      return res.json();
+    }
+
+    async function apiPost(payload) {
+      if (!isRemote()) return localDispatch(payload);
+      const res = await fetch(CONFIG.API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    /* ==================== NAVEGAÇÃO ==================== */
+    function switchView(name) {
+      $('viewClient').classList.toggle('active', name === 'client');
+      $('viewBarber').classList.toggle('active', name === 'barber');
+      $('viewOwner').classList.toggle('active', name === 'owner');
+      $('navClient').classList.toggle('active', name === 'client');
+      $('navBarber').classList.toggle('active', name === 'barber');
+      if (name === 'client') refreshPublicData();
+    }
+
+    /* ==================== MODO CLIENTE ==================== */
+    async function refreshPublicData() {
+      try {
+        const data = await apiGetPublic();
+        if (!data.ok) {
+          showToast(data.error || 'Erro ao carregar agenda.');
+          return;
+        }
+        state.publicData = data;
+        // Limpa seleção se ficou inválida
+        if (!data.servicos.some(s => s.id === state.bookingSel.servico_id)) {
+          state.bookingSel.servico_id = data.servicos[0] ? data.servicos[0].id : '';
+          state.bookingSel.hora = '';
+          state.bookingSel.profissional_id = '';
+        }
+        if (!state.bookingSel.data) {
+          state.bookingSel.data = getNextOpenDate(todayStr());
+        }
+        renderClientView();
+      } catch (e) {
+        showToast('Sem conexão com o servidor no momento.');
+      }
+    }
+
+    function getNextOpenDate(startStr) {
+      const openDays = state.publicData.config.dias_abertos || [1, 2, 3, 4, 5, 6];
+      for (let i = 0; i < 14; i++) {
+        const cand = addDays(startStr, i);
+        if (openDays.includes(parseDateLocal(cand).getDay())) return cand;
+      }
+      return startStr;
+    }
+
+    function renderClientView() {
+      $('clientDate').min = todayStr();
+      $('clientDate').value = state.bookingSel.data;
+      renderClientServices();
+      renderClientQuickDays();
+      renderClientSlots();
+      renderClientBarbers();
+      renderClientSummary();
+    }
+
+    function renderClientServices() {
+      const wrap = $('clientServices');
+      const servs = state.publicData.servicos;
+      if (!servs.length) {
+        wrap.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">Nenhum serviço cadastrado ainda.</div>';
+        return;
+      }
+      wrap.innerHTML = servs.map(s => {
+        const vd = Number(s.valor_dono);
+        const vb = Number(s.valor_barbeiro);
+        const priceTxt = vd === vb
+          ? formatBRL(vd)
+          : `${formatBRL(Math.min(vd, vb))} a ${formatBRL(Math.max(vd, vb))}`;
+        const active = state.bookingSel.servico_id === s.id ? 'selected' : '';
+        return `
+          <button type="button" class="option-card ${active}" data-sel-service="${esc(s.id)}">
+            <span class="opt-title">${esc(s.nome)}</span>
+            <span class="opt-sub">${s.duracao_min} min</span>
+            <span class="opt-price">${priceTxt}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderClientQuickDays() {
+      const wrap = $('clientQuickDays');
+      const openDays = state.publicData.config.dias_abertos || [1, 2, 3, 4, 5, 6];
+      const base = todayStr();
+      const weekNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const pills = [];
+      for (let i = 0; i < 14; i++) {
+        const dStr = addDays(base, i);
+        const dt = parseDateLocal(dStr);
+        if (!openDays.includes(dt.getDay())) continue;
+        const selected = state.bookingSel.data === dStr ? 'selected' : '';
+        pills.push(`
+          <button type="button" class="day-pill ${selected}" data-sel-date="${dStr}">
+            <span>${i === 0 ? 'Hoje' : weekNames[dt.getDay()]}</span>
+            <strong>${String(dt.getDate()).padStart(2, '0')}</strong>
+            <span>${dt.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span>
+          </button>`);
+      }
+      wrap.innerHTML = pills.join('');
+    }
+
+    function renderClientSlots() {
+      const wrap = $('clientSlots');
+      const serv = state.publicData.servicos.find(s => s.id === state.bookingSel.servico_id);
+      const profs = state.publicData.profissionais;
+      const cfg = state.publicData.config;
+      const dStr = state.bookingSel.data;
+
+      if (!serv) {
+        wrap.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">Selecione um serviço primeiro.</div>';
+        return;
+      }
+      if (!profs.length) {
+        wrap.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">Nenhum profissional disponível.</div>';
+        return;
+      }
+      const dow = parseDateLocal(dStr).getDay();
+      if (!(cfg.dias_abertos || []).includes(dow)) {
+        wrap.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">A barbearia está fechada nesta data. Escolha outro dia.</div>';
+        return;
+      }
+
+      const startMin = timeToMin(cfg.horario_abertura || '09:00');
+      const endMin = timeToMin(cfg.horario_fechamento || '20:00');
+      const step = Math.max(10, Number(cfg.intervalo_min || 30));
+      const isToday = dStr === todayStr();
+      const nowMin = isToday ? (new Date().getHours() * 60 + new Date().getMinutes()) : -1;
+
+      const btns = [];
+      let validSelected = false;
+
+      for (let m = startMin; m + serv.duracao_min <= endMin; m += step) {
+        const hhmm = minToTime(m);
+        const past = isToday && m <= nowMin;
+        const someoneFree = profs.some(p => !hasOverlap(state.publicData.ocupados, p.id, dStr, hhmm, serv.duracao_min));
+        const disabled = past || !someoneFree;
+        const selected = !disabled && state.bookingSel.hora === hhmm;
+        if (selected) validSelected = true;
+        btns.push(`
+          <button type="button" class="slot-btn ${selected ? 'selected' : ''}" data-sel-time="${hhmm}" ${disabled ? 'disabled' : ''}>
+            ${hhmm}
+          </button>`);
+      }
+
+      if (!validSelected) state.bookingSel.hora = '';
+      wrap.innerHTML = btns.length ? btns.join('') : '<div class="empty-msg" style="grid-column:1/-1;">Sem horários disponíveis para este dia.</div>';
+    }
+
+    function renderClientBarbers() {
+      const wrap = $('clientBarbers');
+      const serv = state.publicData.servicos.find(s => s.id === state.bookingSel.servico_id);
+      const profs = state.publicData.profissionais;
+      const { data, hora } = state.bookingSel;
+
+      if (!profs.length) {
+        wrap.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">Nenhum profissional cadastrado.</div>';
+        return;
+      }
+
+      let validProf = false;
+      wrap.innerHTML = profs.map(p => {
+        const busy = serv && data && hora
+          ? hasOverlap(state.publicData.ocupados, p.id, data, hora, serv.duracao_min)
+          : false;
+        const price = serv ? getServicePriceForProf(serv, p) : 0;
+        const selected = !busy && state.bookingSel.profissional_id === p.id;
+        if (selected) validProf = true;
+        return `
+          <button type="button" class="option-card ${selected ? 'selected' : ''}" data-sel-prof="${esc(p.id)}" ${busy ? 'disabled' : ''}>
+            <span class="opt-title">${esc(p.nome)}</span>
+            <span class="opt-sub">${hora ? (busy ? 'Ocupado neste horário' : 'Disponível') : 'Escolha o horário'}</span>
+            <span class="opt-price">${serv ? formatBRL(price) : ''}</span>
+          </button>`;
+      }).join('');
+
+      if (!validProf) state.bookingSel.profissional_id = '';
+    }
+
+    function renderClientSummary() {
+      const box = $('clientSummary');
+      const serv = state.publicData.servicos.find(s => s.id === state.bookingSel.servico_id);
+      const prof = state.publicData.profissionais.find(p => p.id === state.bookingSel.profissional_id);
+      const { data, hora } = state.bookingSel;
+
+      if (!serv || !prof || !data || !hora) {
+        box.classList.add('hidden');
+        return;
+      }
+      const price = getServicePriceForProf(serv, prof);
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="summary-row"><span>Serviço</span><strong>${esc(serv.nome)} (${serv.duracao_min} min)</strong></div>
+        <div class="summary-row"><span>Data e Horário</span><strong>${formatDateBR(data)} às ${hora}</strong></div>
+        <div class="summary-row"><span>Profissional</span><strong>${esc(prof.nome)}</strong></div>
+        <div class="summary-row summary-total"><span>Total</span><strong>${formatBRL(price)}</strong></div>
+      `;
+    }
+
+    /* ==================== MODO PROFISSIONAL ==================== */
+    function renderBarberDashboard() {
+      const p = state.barber.profissional;
+      if (!p) {
+        $('barberLoginCard').classList.remove('hidden');
+        $('barberDashboard').classList.add('hidden');
+        return;
+      }
+      $('barberLoginCard').classList.add('hidden');
+      $('barberDashboard').classList.remove('hidden');
+      $('barberGreeting').textContent = p.nome;
+      $('barberCommBadge').textContent = `Comissão: ${p.comissao_pct}%`;
+      $('barberRoleBadge').textContent = p.is_dono ? 'Proprietário' : 'Barbeiro';
+
+      // Popula serviços no formulário manual
+      const servSelect = $('bNewService');
+      servSelect.innerHTML = state.barber.servicos.map(s => {
+        const val = getServicePriceForProf(s, p);
+        return `<option value="${esc(s.id)}">${esc(s.nome)} — ${s.duracao_min} min (${formatBRL(val)})</option>`;
+      }).join('');
+      if (!$('bNewDate').value) $('bNewDate').value = todayStr();
+      if (!$('bRefDate').value) $('bRefDate').value = todayStr();
+
+      renderBarberAgenda();
+      renderBarberFinance();
+    }
+
+    function renderBarberAgenda() {
+      const list = $('bAgendaList');
+      const filterDate = $('bFilterDate').value;
+      const filterStatus = $('bFilterStatus').value;
+      const items = state.barber.agendamentos.filter(b => {
+        if (filterDate && b.data !== filterDate) return false;
+        if (filterStatus !== 'all' && b.status !== filterStatus) return false;
+        return true;
+      });
+      list.innerHTML = items.length ? items.map(b => renderBookingCard(b, 'barber')).join('') : '<div class="empty-msg">Nenhum agendamento encontrado.</div>';
+    }
+
+    function renderBarberFinance() {
+      const range = getPeriodRange($('bRefDate').value || todayStr(), state.barber.period);
+      $('bPeriodLabel').textContent = range.label;
+
+      const items = state.barber.agendamentos.filter(b => b.data >= range.start && b.data <= range.end && b.status !== 'Bloqueado');
+      const done = items.filter(b => b.status === 'Concluído');
+      const sched = items.filter(b => b.status === 'Agendado');
+
+      const totalDone = done.reduce((s, b) => s + Number(b.valor || 0), 0);
+      const commDone = done.reduce((s, b) => s + Number(b.comissao_valor || 0), 0);
+      const totalSched = sched.reduce((s, b) => s + Number(b.valor || 0), 0);
+      const commSched = sched.reduce((s, b) => s + Number(b.comissao_valor || 0), 0);
+
+      $('bMetrics').innerHTML = `
+        <div class="metric-card dark">
+          <small>Minha comissão (concluídos)</small>
+          <strong>${formatBRL(commDone)}</strong>
+        </div>
+        <div class="metric-card">
+          <small>Faturamento (concluídos)</small>
+          <strong>${formatBRL(totalDone)}</strong>
+        </div>
+        <div class="metric-card">
+          <small>Previsto (agendados)</small>
+          <strong>${formatBRL(totalSched)}</strong>
+          <div class="item-meta">Comissão prev.: ${formatBRL(commSched)}</div>
+        </div>
+        <div class="metric-card">
+          <small>Atendimentos</small>
+          <strong>${done.length} <span style="font-size:13px;font-weight:500;opacity:.6;">/ ${sched.length} agend.</span></strong>
+        </div>
+      `;
+
+      $('bPeriodList').innerHTML = items.length
+        ? items.map(b => renderBookingCard(b, 'barber')).join('')
+        : '<div class="empty-msg">Nenhum atendimento neste período.</div>';
+    }
+
+    function renderBookingCard(b, role) {
+      const badgeCls = b.status === 'Concluído' ? 'badge-dark' : (b.status === 'Cancelado' ? 'badge-muted' : '');
+      const phone = b.cliente_whatsapp ? ` · ${esc(b.cliente_whatsapp)}` : '';
+      const email = b.cliente_email ? `<br>${esc(b.cliente_email)}` : '';
+      const profLine = role === 'owner' ? `<br>Profissional: <strong>${esc(b.profissional_nome)}</strong>` : '';
+      const isBlock = b.status === 'Bloqueado';
+      const priceInfo = isBlock
+        ? 'Horário bloqueado'
+        : `${formatBRL(b.valor)} · Comissão ${b.comissao_pct}% (${formatBRL(b.comissao_valor)})`;
+
+      const actions = [];
+      if (b.status === 'Agendado') {
+        actions.push(`<button type="button" class="btn btn-primary btn-sm" data-status-act="${role}" data-id="${esc(b.id)}" data-st="Concluído">Concluir</button>`);
+        actions.push(`<button type="button" class="btn btn-outline btn-sm" data-status-act="${role}" data-id="${esc(b.id)}" data-st="Cancelado">Cancelar</button>`);
+      } else if (b.status === 'Cancelado') {
+        actions.push(`<button type="button" class="btn btn-outline btn-sm" data-status-act="${role}" data-id="${esc(b.id)}" data-st="Agendado">Reabrir</button>`);
+      } else if (b.status === 'Concluído') {
+        actions.push(`<button type="button" class="btn btn-ghost btn-sm" data-status-act="${role}" data-id="${esc(b.id)}" data-st="Agendado">Voltar p/ Agendado</button>`);
+      } else if (b.status === 'Bloqueado') {
+        actions.push(`<button type="button" class="btn btn-outline btn-sm" data-status-act="${role}" data-id="${esc(b.id)}" data-st="Cancelado">Liberar Horário</button>`);
+      }
+      if (role === 'owner') {
+        actions.push(`<button type="button" class="btn btn-ghost btn-sm" data-del-booking="${esc(b.id)}">Excluir</button>`);
+      }
+
+      return `
+        <div class="item-card">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${formatDateBR(b.data)} às ${esc(b.hora)} — ${esc(b.cliente_nome)}</div>
+              <div class="item-meta">
+                ${esc(b.servico_nome)} (${b.duracao_min} min)${phone}${email}${profLine}<br>
+                ${priceInfo}
+              </div>
+            </div>
+            <span class="badge ${badgeCls}">${esc(b.status)}</span>
+          </div>
+          <div class="item-actions">${actions.join('')}</div>
+        </div>
+      `;
+    }
+
+    /* ==================== MODO DONO ==================== */
+    function renderOwnerDashboard() {
+      $('ownerConnBadge').textContent = isRemote() ? 'Google Drive Conectado' : 'Modo Demonstração Local';
+      renderOwnerProfs();
+      renderOwnerServices();
+      if (!$('oRefDate').value) $('oRefDate').value = todayStr();
+      renderOwnerFinance();
+      renderOwnerConfig();
+    }
+
+    function renderOwnerProfs() {
+      const list = $('oProfsList');
+      const profs = state.owner.profissionais;
+      if (!profs.length) {
+        list.innerHTML = '<div class="empty-msg">Nenhum profissional cadastrado.</div>';
+        return;
+      }
+      list.innerHTML = profs.map(p => `
+        <div class="item-card">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${esc(p.nome)}</div>
+              <div class="item-meta">
+                CPF: ${maskCPF(p.cpf)} · Senha: ${esc(p.senha)} · Comissão: <strong>${p.comissao_pct}%</strong>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge ${p.is_dono ? 'badge-dark' : ''}">${p.is_dono ? 'Dono' : 'Barbeiro'}</span>
+              <span class="badge ${p.ativo ? '' : 'badge-muted'}">${p.ativo ? 'Ativo' : 'Inativo'}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-edit-prof="${esc(p.id)}">Editar</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-del-prof="${esc(p.id)}">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderOwnerServices() {
+      const list = $('oServicesList');
+      const servs = state.owner.servicos;
+      if (!servs.length) {
+        list.innerHTML = '<div class="empty-msg">Nenhum serviço cadastrado.</div>';
+        return;
+      }
+      list.innerHTML = servs.map(s => {
+        const diff = Number(s.valor_dono) !== Number(s.valor_barbeiro);
+        const priceTxt = diff
+          ? `Dono: <strong>${formatBRL(s.valor_dono)}</strong> · Demais barbeiros: <strong>${formatBRL(s.valor_barbeiro)}</strong>`
+          : `Valor único: <strong>${formatBRL(s.valor_dono)}</strong>`;
+        return `
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <div class="item-title">${esc(s.nome)}</div>
+                <div class="item-meta">${s.duracao_min} min · ${priceTxt}</div>
+              </div>
+              <span class="badge ${s.ativo ? '' : 'badge-muted'}">${s.ativo ? 'Ativo' : 'Inativo'}</span>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-edit-serv="${esc(s.id)}">Editar</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-del-serv="${esc(s.id)}">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOwnerFinance() {
+      const sel = $('oProfFilter');
+      const prev = sel.value || 'all';
+      sel.innerHTML = '<option value="all">Todos os profissionais</option>' +
+        state.owner.profissionais.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+      sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'all';
+
+      const range = getPeriodRange($('oRefDate').value || todayStr(), state.owner.period);
+      $('oPeriodLabel').textContent = range.label;
+
+      const items = state.owner.agendamentos.filter(b => {
+        if (b.data < range.start || b.data > range.end) return false;
+        if (sel.value !== 'all' && b.profissional_id !== sel.value) return false;
+        return true;
+      });
+      const valid = items.filter(b => b.status !== 'Bloqueado');
+      const done = valid.filter(b => b.status === 'Concluído');
+      const sched = valid.filter(b => b.status === 'Agendado');
+
+      const grossDone = done.reduce((s, b) => s + Number(b.valor || 0), 0);
+      const commDone = done.reduce((s, b) => s + Number(b.comissao_valor || 0), 0);
+      const netShop = grossDone - commDone;
+      const grossSched = sched.reduce((s, b) => s + Number(b.valor || 0), 0);
+
+      $('oMetrics').innerHTML = `
+        <div class="metric-card dark">
+          <small>Faturamento (concluídos)</small>
+          <strong>${formatBRL(grossDone)}</strong>
+        </div>
+        <div class="metric-card">
+          <small>Total Comissões</small>
+          <strong>${formatBRL(commDone)}</strong>
+        </div>
+        <div class="metric-card">
+          <small>Líquido Barbearia</small>
+          <strong>${formatBRL(netShop)}</strong>
+        </div>
+        <div class="metric-card">
+          <small>Previsto (agendados)</small>
+          <strong>${formatBRL(grossSched)}</strong>
+          <div class="item-meta">${done.length} concl. · ${sched.length} agend.</div>
+        </div>
+      `;
+
+      // Quebra por profissional
+      const map = {};
+      done.forEach(b => {
+        if (!map[b.profissional_id]) {
+          map[b.profissional_id] = { nome: b.profissional_nome, qtd: 0, bruto: 0, comissao: 0 };
+        }
+        map[b.profissional_id].qtd++;
+        map[b.profissional_id].bruto += Number(b.valor || 0);
+        map[b.profissional_id].comissao += Number(b.comissao_valor || 0);
+      });
+      const rows = Object.values(map);
+      $('oBreakdownWrap').innerHTML = rows.length ? `
+        <table>
+          <thead>
+            <tr>
+              <th>Profissional</th>
+              <th>Atend.</th>
+              <th>Bruto</th>
+              <th>Comissão</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><strong>${esc(r.nome)}</strong></td>
+                <td>${r.qtd}</td>
+                <td>${formatBRL(r.bruto)}</td>
+                <td>${formatBRL(r.comissao)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '';
+
+      $('oAgendaList').innerHTML = items.length
+        ? items.map(b => renderBookingCard(b, 'owner')).join('')
+        : '<div class="empty-msg">Nenhum agendamento neste período.</div>';
+    }
+
+    function renderOwnerConfig() {
+      const cfg = state.publicData.config;
+      $('oCfgAbertura').value = cfg.horario_abertura || '09:00';
+      $('oCfgFechamento').value = cfg.horario_fechamento || '20:00';
+      $('oCfgIntervalo').value = String(cfg.intervalo_min || 30);
+      const openDays = cfg.dias_abertos || [1, 2, 3, 4, 5, 6];
+      document.querySelectorAll('#oCfgDays input[type="checkbox"]').forEach(chk => {
+        chk.checked = openDays.includes(Number(chk.value));
+      });
+    }
+
+    /* ==================== EVENTOS ==================== */
+    function bindEvents() {
+      // Máscaras
+      $('cliWhatsapp').addEventListener('input', (e) => e.target.value = maskPhone(e.target.value));
+      $('bNewWhats').addEventListener('input', (e) => e.target.value = maskPhone(e.target.value));
+      $('bLoginCpf').addEventListener('input', (e) => e.target.value = maskCPF(e.target.value));
+      $('oProfCpf').addEventListener('input', (e) => e.target.value = maskCPF(e.target.value));
+      $('bLoginPin').addEventListener('input', (e) => e.target.value = onlyDigits(e.target.value).slice(0, 4));
+      $('oProfPin').addEventListener('input', (e) => e.target.value = onlyDigits(e.target.value).slice(0, 4));
+
+      // Navegação
+      $('navClient').addEventListener('click', () => switchView('client'));
+      $('navBarber').addEventListener('click', () => {
+        switchView('barber');
+        renderBarberDashboard();
+      });
+
+      // 3 cliques no logo -> acesso do dono (senha 1234)
+      $('logoBtn').addEventListener('click', () => {
+        const now = Date.now();
+        state.logoTaps = state.logoTaps.filter(t => now - t < 1200);
+        state.logoTaps.push(now);
+        if (state.logoTaps.length >= 3) {
+          state.logoTaps = [];
+          if (state.owner.senha) {
+            switchView('owner');
+            renderOwnerDashboard();
+          } else {
+            $('ownerPinInput').value = '';
+            $('ownerPinModal').classList.add('open');
+            setTimeout(() => $('ownerPinInput').focus(), 80);
+          }
+        }
+      });
+
+      // Modal Dono
+      $('btnCloseOwnerModal').addEventListener('click', () => $('ownerPinModal').classList.remove('open'));
+      $('ownerPinForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const senha = $('ownerPinInput').value.trim();
+        try {
+          const res = await apiPost({ action: 'owner_login', owner_senha: senha });
+          if (!res.ok) { showToast(res.error || 'Senha incorreta.'); return; }
+          state.owner.senha = senha;
+          sessionStorage.setItem('atto_owner_pwd', senha);
+          applyOwnerSnapshot(res);
+          $('ownerPinModal').classList.remove('open');
+          switchView('owner');
+          renderOwnerDashboard();
+        } catch (err) {
+          showToast('Erro de conexão ao validar acesso.');
+        }
+      });
+
+      // Modais globais
+      $('btnCloseSuccessModal').addEventListener('click', () => $('successModal').classList.remove('open'));
+      $('btnConfirmCancel').addEventListener('click', () => {
+        state.confirmCallback = null;
+        $('confirmModal').classList.remove('open');
+      });
+      $('btnConfirmOk').addEventListener('click', () => {
+        const fn = state.confirmCallback;
+        state.confirmCallback = null;
+        $('confirmModal').classList.remove('open');
+        if (fn) fn();
+      });
+
+      // Seleção Cliente (delegação)
+      $('clientServices').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sel-service]');
+        if (!btn) return;
+        state.bookingSel.servico_id = btn.dataset.selService;
+        renderClientServices();
+        renderClientSlots();
+        renderClientBarbers();
+        renderClientSummary();
+      });
+
+      $('clientDate').addEventListener('change', (e) => {
+        state.bookingSel.data = e.target.value || todayStr();
+        state.bookingSel.hora = '';
+        state.bookingSel.profissional_id = '';
+        renderClientQuickDays();
+        renderClientSlots();
+        renderClientBarbers();
+        renderClientSummary();
+      });
+
+      $('clientQuickDays').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sel-date]');
+        if (!btn) return;
+        state.bookingSel.data = btn.dataset.selDate;
+        state.bookingSel.hora = '';
+        state.bookingSel.profissional_id = '';
+        $('clientDate').value = state.bookingSel.data;
+        renderClientQuickDays();
+        renderClientSlots();
+        renderClientBarbers();
+        renderClientSummary();
+      });
+
+      $('clientSlots').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sel-time]');
+        if (!btn || btn.disabled) return;
+        state.bookingSel.hora = btn.dataset.selTime;
+        renderClientSlots();
+        renderClientBarbers();
+        renderClientSummary();
+      });
+
+      $('clientBarbers').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sel-prof]');
+        if (!btn || btn.disabled) return;
+        state.bookingSel.profissional_id = btn.dataset.selProf;
+        renderClientBarbers();
+        renderClientSummary();
+      });
+
+      // Envio Agendamento Cliente
+      $('clientBookingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const { servico_id, data, hora, profissional_id } = state.bookingSel;
+        if (!servico_id || !data || !hora || !profissional_id) {
+          showToast('Escolha serviço, dia, horário e profissional.');
+          return;
+        }
+        const btn = $('btnClientSubmit');
+        btn.disabled = true;
+        btn.textContent = 'Agendando...';
+        try {
+          const res = await apiPost({
+            action: 'create_booking',
+            servico_id,
+            profissional_id,
+            data,
+            hora,
+            cliente_nome: $('cliNome').value.trim(),
+            cliente_whatsapp: $('cliWhatsapp').value.trim(),
+            cliente_email: $('cliEmail').value.trim()
+          });
+          if (!res.ok) {
+            showToast(res.error || 'Não foi possível concluir o agendamento.');
+            await refreshPublicData();
+            return;
+          }
+          state.publicData = {
+            servicos: res.servicos,
+            profissionais: res.profissionais,
+            ocupados: res.ocupados,
+            config: res.config
+          };
+          const bk = res.booking;
+          $('successSummary').innerHTML = `
+            <div class="summary-row"><span>Cliente</span><strong>${esc(bk.cliente_nome)}</strong></div>
+            <div class="summary-row"><span>Serviço</span><strong>${esc(bk.servico_nome)}</strong></div>
+            <div class="summary-row"><span>Profissional</span><strong>${esc(bk.profissional_nome)}</strong></div>
+            <div class="summary-row"><span>Data</span><strong>${formatDateBR(bk.data)} às ${bk.hora}</strong></div>
+            <div class="summary-row summary-total"><span>Valor</span><strong>${formatBRL(bk.valor)}</strong></div>
+          `;
+          $('successModal').classList.add('open');
+          $('clientBookingForm').reset();
+          state.bookingSel.hora = '';
+          state.bookingSel.profissional_id = '';
+          renderClientView();
+        } catch (err) {
+          showToast('Erro de comunicação. Tente novamente.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Confirmar Agendamento';
+        }
+      });
+
+      // Login Barbeiro
+      $('barberLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cpf = onlyDigits($('bLoginCpf').value);
+        const senha = onlyDigits($('bLoginPin').value);
+        if (cpf.length !== 11 || senha.length !== 4) {
+          showToast('Informe CPF (11 dígitos) e senha de 4 dígitos.');
+          return;
+        }
+        const btn = $('btnBarberLogin');
+        btn.disabled = true;
+        btn.textContent = 'Entrando...';
+        try {
+          const res = await apiPost({ action: 'barber_login', cpf, senha });
+          if (!res.ok) { showToast(res.error || 'Login inválido.'); return; }
+          state.barber.cpf = cpf;
+          state.barber.senha = senha;
+          sessionStorage.setItem('atto_barber_auth', JSON.stringify({ cpf, senha }));
+          applyBarberSnapshot(res);
+          renderBarberDashboard();
+        } catch (err) {
+          showToast('Erro ao conectar ao servidor.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Entrar';
+        }
+      });
+
+      $('btnBarberLogout').addEventListener('click', () => {
+        state.barber.profissional = null;
+        state.barber.cpf = '';
+        state.barber.senha = '';
+        sessionStorage.removeItem('atto_barber_auth');
+        renderBarberDashboard();
+      });
+
+      $('btnBarberRefresh').addEventListener('click', async () => {
+        const res = await apiPost({ action: 'barber_refresh', cpf: state.barber.cpf, senha: state.barber.senha });
+        if (res.ok) {
+          applyBarberSnapshot(res);
+          renderBarberDashboard();
+          showToast('Agenda atualizada.');
+        }
+      });
+
+      // Subtabs Barbeiro
+      document.querySelectorAll('[data-btab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.btab;
+          document.querySelectorAll('[data-btab]').forEach(b => b.classList.toggle('active', b === btn));
+          $('bTabAgenda').classList.toggle('hidden', t !== 'agenda');
+          $('bTabFinance').classList.toggle('hidden', t !== 'finance');
+          $('bTabNew').classList.toggle('hidden', t !== 'new');
+        });
+      });
+
+      $('bFilterDate').addEventListener('change', renderBarberAgenda);
+      $('bFilterStatus').addEventListener('change', renderBarberAgenda);
+      $('btnBClearFilter').addEventListener('click', () => {
+        $('bFilterDate').value = '';
+        $('bFilterStatus').value = 'all';
+        renderBarberAgenda();
+      });
+
+      // Períodos Faturamento Barbeiro
+      $('bPeriodBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-bperiod]');
+        if (!btn) return;
+        state.barber.period = btn.dataset.bperiod;
+        document.querySelectorAll('[data-bperiod]').forEach(b => b.classList.toggle('active', b === btn));
+        renderBarberFinance();
+      });
+      $('bRefDate').addEventListener('change', renderBarberFinance);
+
+      // Alternar Cliente / Bloqueio na aba manual do Barbeiro
+      $('bModeBooking').addEventListener('click', () => {
+        $('bNewType').value = 'booking';
+        $('bModeBooking').classList.add('active');
+        $('bModeBlock').classList.remove('active');
+        $('bNewServiceWrap').classList.remove('hidden');
+        $('bNewClientExtras').classList.remove('hidden');
+        $('bNewBlockDurWrap').classList.add('hidden');
+        $('bNewNomeLabel').textContent = 'Nome do cliente';
+        $('bNewNome').required = true;
+      });
+      $('bModeBlock').addEventListener('click', () => {
+        $('bNewType').value = 'block';
+        $('bModeBlock').classList.add('active');
+        $('bModeBooking').classList.remove('active');
+        $('bNewServiceWrap').classList.add('hidden');
+        $('bNewClientExtras').classList.add('hidden');
+        $('bNewBlockDurWrap').classList.remove('hidden');
+        $('bNewNomeLabel').textContent = 'Motivo do bloqueio (opcional)';
+        $('bNewNome').required = false;
+      });
+
+      $('bNewForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isBlock = $('bNewType').value === 'block';
+        const btn = $('btnBNewSubmit');
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        try {
+          const res = await apiPost({
+            action: 'barber_create_booking',
+            cpf: state.barber.cpf,
+            senha: state.barber.senha,
+            servico_id: isBlock ? '' : $('bNewService').value,
+            duracao_min: isBlock ? Number($('bNewBlockDur').value) : undefined,
+            data: $('bNewDate').value,
+            hora: $('bNewTime').value,
+            cliente_nome: $('bNewNome').value.trim(),
+            cliente_whatsapp: $('bNewWhats').value.trim(),
+            cliente_email: $('bNewEmail').value.trim(),
+            status: isBlock ? 'Bloqueado' : $('bNewStatus').value
+          });
+          if (!res.ok) { showToast(res.error || 'Erro ao salvar.'); return; }
+          applyBarberSnapshot(res);
+          renderBarberDashboard();
+          $('bNewNome').value = '';
+          $('bNewWhats').value = '';
+          $('bNewEmail').value = '';
+          showToast(res.message || 'Salvo com sucesso.');
+        } catch (err) {
+          showToast('Erro de comunicação.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Salvar na Agenda';
+        }
+      });
+
+      // Subtabs Dono
+      document.querySelectorAll('[data-otab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.otab;
+          document.querySelectorAll('[data-otab]').forEach(b => b.classList.toggle('active', b === btn));
+          $('oTabProfs').classList.toggle('hidden', t !== 'profs');
+          $('oTabServices').classList.toggle('hidden', t !== 'services');
+          $('oTabFinance').classList.toggle('hidden', t !== 'finance');
+          $('oTabConfig').classList.toggle('hidden', t !== 'config');
+        });
+      });
+
+      $('btnOwnerLogout').addEventListener('click', () => {
+        state.owner.senha = '';
+        sessionStorage.removeItem('atto_owner_pwd');
+        switchView('client');
+      });
+
+      $('btnOwnerRefresh').addEventListener('click', async () => {
+        const res = await apiPost({ action: 'owner_refresh', owner_senha: state.owner.senha });
+        if (res.ok) {
+          applyOwnerSnapshot(res);
+          renderOwnerDashboard();
+          showToast('Dados atualizados.');
+        }
+      });
+
+      // Profissionais Dono
+      $('oProfForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('btnOProfSave');
+        btn.disabled = true;
+        try {
+          const res = await apiPost({
+            action: 'owner_save_professional',
+            owner_senha: state.owner.senha,
+            id: $('oProfId').value,
+            nome: $('oProfNome').value.trim(),
+            cpf: onlyDigits($('oProfCpf').value),
+            senha: onlyDigits($('oProfPin').value),
+            comissao_pct: $('oProfComissao').value,
+            is_dono: $('oProfIsDono').checked,
+            ativo: $('oProfAtivo').checked
+          });
+          if (!res.ok) { showToast(res.error || 'Erro ao salvar profissional.'); return; }
+          applyOwnerSnapshot(res);
+          resetOwnerProfForm();
+          renderOwnerDashboard();
+          showToast(res.message || 'Profissional salvo.');
+        } finally { btn.disabled = false; }
+      });
+
+      $('btnOProfCancel').addEventListener('click', resetOwnerProfForm);
+
+      $('oProfsList').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-prof]');
+        if (editBtn) {
+          const p = state.owner.profissionais.find(x => x.id === editBtn.dataset.editProf);
+          if (!p) return;
+          $('oProfId').value = p.id;
+          $('oProfNome').value = p.nome;
+          $('oProfCpf').value = maskCPF(p.cpf);
+          $('oProfPin').value = p.senha;
+          $('oProfComissao').value = p.comissao_pct;
+          $('oProfIsDono').checked = !!p.is_dono;
+          $('oProfAtivo').checked = !!p.ativo;
+          $('oProfFormTitle').textContent = 'Editar Profissional';
+          $('oProfForm').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-prof]');
+        if (delBtn) {
+          openConfirm('Excluir profissional?', 'O histórico de agendamentos antigos será mantido.', async () => {
+            const res = await apiPost({ action: 'owner_delete_professional', owner_senha: state.owner.senha, id: delBtn.dataset.delProf });
+            if (res.ok) {
+              applyOwnerSnapshot(res);
+              renderOwnerDashboard();
+              showToast(res.message || 'Removido.');
+            } else showToast(res.error || 'Erro.');
+          });
+        }
+      });
+
+      // Serviços Dono (toggle valor diferente)
+      $('oServDiffPrice').addEventListener('change', () => {
+        $('oServValorBarbeiroWrap').classList.toggle('hidden', !$('oServDiffPrice').checked);
+      });
+
+      $('oServForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const diff = $('oServDiffPrice').checked;
+        const vd = $('oServValorDono').value;
+        const vb = diff ? ($('oServValorBarbeiro').value || vd) : vd;
+        const btn = $('btnOServSave');
+        btn.disabled = true;
+        try {
+          const res = await apiPost({
+            action: 'owner_save_service',
+            owner_senha: state.owner.senha,
+            id: $('oServId').value,
+            nome: $('oServNome').value.trim(),
+            duracao_min: $('oServDuracao').value,
+            valor_dono: vd,
+            valor_barbeiro: vb,
+            diferenciar_valor: diff,
+            ativo: $('oServAtivo').checked
+          });
+          if (!res.ok) { showToast(res.error || 'Erro ao salvar serviço.'); return; }
+          applyOwnerSnapshot(res);
+          resetOwnerServForm();
+          renderOwnerDashboard();
+          showToast(res.message || 'Serviço salvo.');
+        } finally { btn.disabled = false; }
+      });
+
+      $('btnOServCancel').addEventListener('click', resetOwnerServForm);
+
+      $('oServicesList').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-serv]');
+        if (editBtn) {
+          const s = state.owner.servicos.find(x => x.id === editBtn.dataset.editServ);
+          if (!s) return;
+          const diff = Number(s.valor_dono) !== Number(s.valor_barbeiro);
+          $('oServId').value = s.id;
+          $('oServNome').value = s.nome;
+          $('oServDuracao').value = s.duracao_min;
+          $('oServValorDono').value = s.valor_dono;
+          $('oServValorBarbeiro').value = s.valor_barbeiro;
+          $('oServDiffPrice').checked = diff;
+          $('oServValorBarbeiroWrap').classList.toggle('hidden', !diff);
+          $('oServAtivo').checked = !!s.ativo;
+          $('oServFormTitle').textContent = 'Editar Serviço';
+          $('oServForm').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-serv]');
+        if (delBtn) {
+          openConfirm('Excluir serviço?', 'Ele deixará de aparecer para novos agendamentos.', async () => {
+            const res = await apiPost({ action: 'owner_delete_service', owner_senha: state.owner.senha, id: delBtn.dataset.delServ });
+            if (res.ok) {
+              applyOwnerSnapshot(res);
+              renderOwnerDashboard();
+              showToast(res.message || 'Removido.');
+            } else showToast(res.error || 'Erro.');
+          });
+        }
+      });
+
+      // Financeiro Dono
+      $('oPeriodBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-operiod]');
+        if (!btn) return;
+        state.owner.period = btn.dataset.operiod;
+        document.querySelectorAll('[data-operiod]').forEach(b => b.classList.toggle('active', b === btn));
+        renderOwnerFinance();
+      });
+      $('oRefDate').addEventListener('change', renderOwnerFinance);
+      $('oProfFilter').addEventListener('change', renderOwnerFinance);
+
+      // Configurações Dono
+      $('oConfigForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dias = [...document.querySelectorAll('#oCfgDays input:checked')].map(c => Number(c.value));
+        if (!dias.length) { showToast('Marque pelo menos um dia de atendimento.'); return; }
+        const novaSenha = $('oCfgSenhaDono').value.trim();
+        const res = await apiPost({
+          action: 'owner_save_config',
+          owner_senha: state.owner.senha,
+          horario_abertura: $('oCfgAbertura').value,
+          horario_fechamento: $('oCfgFechamento').value,
+          intervalo_min: $('oCfgIntervalo').value,
+          dias_abertos: dias,
+          nova_senha_dono: novaSenha
+        });
+        if (!res.ok) { showToast(res.error || 'Erro ao salvar.'); return; }
+        if (novaSenha) {
+          state.owner.senha = novaSenha;
+          sessionStorage.setItem('atto_owner_pwd', novaSenha);
+          $('oCfgSenhaDono').value = '';
+        }
+        applyOwnerSnapshot(res);
+        renderOwnerDashboard();
+        showToast(res.message || 'Configurações salvas.');
+      });
+
+      // Ações de status em qualquer lista de agendamentos
+      document.addEventListener('click', async (e) => {
+        const stBtn = e.target.closest('[data-status-act]');
+        if (stBtn) {
+          const role = stBtn.dataset.statusAct;
+          const id = stBtn.dataset.id;
+          const st = stBtn.dataset.st;
+          stBtn.disabled = true;
+          try {
+            if (role === 'barber') {
+              const res = await apiPost({ action: 'barber_update_status', cpf: state.barber.cpf, senha: state.barber.senha, id, status: st });
+              if (res.ok) { applyBarberSnapshot(res); renderBarberDashboard(); showToast(res.message || 'Atualizado.'); }
+              else showToast(res.error || 'Erro.');
+            } else {
+              const res = await apiPost({ action: 'owner_update_status', owner_senha: state.owner.senha, id, status: st });
+              if (res.ok) { applyOwnerSnapshot(res); renderOwnerDashboard(); showToast(res.message || 'Atualizado.'); }
+              else showToast(res.error || 'Erro.');
+            }
+          } finally { stBtn.disabled = false; }
+          return;
+        }
+
+        const delBk = e.target.closest('[data-del-booking]');
+        if (delBk) {
+          openConfirm('Excluir agendamento?', 'Esta ação remove o registro definitivamente da planilha.', async () => {
+            const res = await apiPost({ action: 'owner_delete_booking', owner_senha: state.owner.senha, id: delBk.dataset.delBooking });
+            if (res.ok) { applyOwnerSnapshot(res); renderOwnerDashboard(); showToast(res.message || 'Excluído.'); }
+            else showToast(res.error || 'Erro.');
+          });
+        }
+      });
+    }
+
+    function applyBarberSnapshot(res) {
+      state.barber.profissional = res.profissional;
+      state.barber.agendamentos = res.agendamentos || [];
+      state.barber.servicos = res.servicos || [];
+      if (res.config) state.publicData.config = res.config;
+    }
+
+    function applyOwnerSnapshot(res) {
+      state.owner.profissionais = res.profissionais || [];
+      state.owner.servicos = res.servicos || [];
+      state.owner.agendamentos = res.agendamentos || [];
+      if (res.config) state.publicData.config = res.config;
+    }
+
+    function resetOwnerProfForm() {
+      $('oProfForm').reset();
+      $('oProfId').value = '';
+      $('oProfAtivo').checked = true;
+      $('oProfIsDono').checked = false;
+      $('oProfFormTitle').textContent = 'Cadastrar Profissional';
+    }
+
+    function resetOwnerServForm() {
+      $('oServForm').reset();
+      $('oServId').value = '';
+      $('oServDuracao').value = 30;
+      $('oServAtivo').checked = true;
+      $('oServDiffPrice').checked = true;
+      $('oServValorBarbeiroWrap').classList.remove('hidden');
+      $('oServFormTitle').textContent = 'Cadastrar Serviço';
+    }
+
+    /* ==================== INIT ==================== */
+    (function init() {
+      bindEvents();
+
+      if (!isRemote()) {
+        $('demoBanner').classList.remove('hidden');
+      }
+
+      // Splash de 2 segundos enquanto carrega os dados em paralelo
+      setTimeout(() => {
+        const sp = $('splashScreen');
+        sp.classList.add('hide');
+        setTimeout(() => { sp.style.display = 'none'; }, 480);
+      }, 2000);
+
+      refreshPublicData();
+
+      // Restaura sessão de barbeiro se houver
+      const savedBarber = sessionStorage.getItem('atto_barber_auth');
+      if (savedBarber) {
+        try {
+          const { cpf, senha } = JSON.parse(savedBarber);
+          apiPost({ action: 'barber_refresh', cpf, senha }).then(res => {
+            if (res.ok) {
+              state.barber.cpf = cpf;
+              state.barber.senha = senha;
+              applyBarberSnapshot(res);
+            }
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    })();
+  </script>
+</body>
+</html>
