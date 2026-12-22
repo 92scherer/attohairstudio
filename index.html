@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<meta name="format-detection" content="telephone=no, email=no, address=no" />
 <!-- Logo oficial: arquivo logo.jpg ao lado do index.html (GitHub/Vercel).
      assets/logo.jpg é apenas a reserva provisória, usada só se ./logo.jpg não existir. -->
 <link rel="icon" href="./logo.jpg" />
@@ -32,9 +33,18 @@
     -webkit-font-smoothing:antialiased;
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
-  button,input,select,textarea{ font:inherit; }
-  button{ cursor:pointer; min-height:44px; }
-  a{ color:inherit; }
+  button,input,select,textarea{ font:inherit; color:inherit; }
+  button{ cursor:pointer; min-height:44px; color:#000; font-weight:700; }
+  /* Nenhum texto azul: links (inclusive visitados/hover/foco/ativo e
+     telefones/e-mails detectados pelo celular) em preto negrito */
+  a,a:visited,a:hover,a:focus,a:active{
+    color:#000; font-weight:700; text-decoration:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  input:-webkit-autofill{
+    -webkit-text-fill-color:#000; caret-color:#000;
+    transition:background-color 9999s ease-in-out 0s;
+  }
   ::selection{ background:var(--ink); color:#fff; }
   :focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .wrap{ max-width:1120px; margin:0 auto; padding:0 20px 64px; }
@@ -61,13 +71,12 @@
   .insta{
     display:inline-flex; align-items:center; justify-content:center; gap:9px; text-decoration:none;
     border:1.5px solid var(--ink); border-radius:999px; padding:11px 20px; min-height:46px;
-    font-weight:700; font-size:.95rem; background:#fff; box-shadow:var(--shadow-sm);
+    color:#000; font-weight:700; font-size:.95rem; background:#fff; box-shadow:var(--shadow-sm);
     transition:background .18s, color .18s, transform .18s, box-shadow .18s;
   }
+  .insta:visited,.insta:active{ color:#000; font-weight:700; }
   .insta svg{ width:19px; height:19px; flex:none; }
-  .insta small{ font-weight:500; color:var(--muted); }
-  .insta:hover{ background:var(--ink); color:#fff; transform:translateY(-1px); box-shadow:var(--shadow); }
-  .insta:hover small{ color:#cfcfcf; }
+  .insta:hover,.insta:focus-visible{ background:var(--ink); color:#fff; transform:translateY(-1px); box-shadow:var(--shadow); }
   header.topo::after{
     content:""; display:block; width:min(180px,50vw); height:1px; margin:14px auto 0;
     background:linear-gradient(90deg, transparent, var(--ink) 50%, transparent);
@@ -119,7 +128,7 @@
 
   .pick-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:14px; }
   .pick{
-    position:relative; text-align:center; background:#fff;
+    position:relative; text-align:center; background:#fff; color:#000; font-weight:700;
     border:1.5px solid var(--line); border-radius:var(--radius);
     padding:22px 18px; display:flex; flex-direction:column; gap:10px;
     align-items:center; justify-content:center; width:100%;
@@ -150,7 +159,7 @@
 
   .days{ display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:10px; }
   .day{
-    background:#fff; border:1.5px solid var(--line); border-radius:16px;
+    background:#fff; color:#000; font-weight:700; border:1.5px solid var(--line); border-radius:16px;
     padding:13px 4px; text-align:center; box-shadow:var(--shadow-sm);
     transition:border-color .18s, background .18s, color .18s, transform .18s;
   }
@@ -164,7 +173,7 @@
 
   .times{ display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:10px; }
   .time{
-    background:#fff; border:1.5px solid var(--line); border-radius:14px;
+    background:#fff; color:#000; border:1.5px solid var(--line); border-radius:14px;
     padding:13px 4px; font-weight:700; box-shadow:var(--shadow-sm);
     transition:border-color .18s, background .18s, color .18s, transform .18s;
   }
@@ -419,12 +428,12 @@
     </button>
     <div class="insta-row">
       <a class="insta" href="https://instagram.com/attohairstudio_" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
-        @attohairstudio_ <small>Barbearia</small>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+        Siga o studio
       </a>
       <a class="insta" href="https://instagram.com/attohairschool" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
-        @attohairschool <small>Escola</small>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+        Siga a escola
       </a>
     </div>
   </header>
