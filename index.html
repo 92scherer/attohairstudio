@@ -102,7 +102,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     #logoBtn {
@@ -116,7 +116,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       outline: none;
     }
 
@@ -128,14 +128,62 @@
       pointer-events: none;
     }
 
-    /* Ícones Instagram abaixo do Logo */
+    /* Botão compacto Área do Profissional / Voltar abaixo do Logo */
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s;
+      touch-action: manipulation;
+    }
+
+    .mode-btn:hover,
+    .mode-btn:active {
+      border-color: var(--black);
+      color: var(--black);
+      background: var(--white);
+    }
+
+    .mode-btn svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .mode-btn.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    /* Ícones Instagram abaixo do botão compacto */
     .social-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       width: 100%;
       max-width: 420px;
-      margin-bottom: 20px;
+      margin-bottom: 4px;
     }
 
     .social-btn {
@@ -180,38 +228,6 @@
       opacity: 0.72;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-    }
-
-    /* Alternância Cliente / Profissional */
-    .mode-switch {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-      max-width: 460px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 11px 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.18s;
-      touch-action: manipulation;
-    }
-
-    .mode-btn.active {
-      background: var(--black);
-      color: var(--white);
     }
 
     /* Status Conexão */
@@ -914,6 +930,23 @@
         <img src="logo.jpg" alt="Atto Hair Studio" onerror="this.outerHTML='<div class=&quot;logo-fallback&quot;>Atto<br>Hair Studio</div>'">
       </button>
 
+      <!-- Botão compacto Área do Profissional abaixo do Logo -->
+      <nav class="mode-switch" aria-label="Modo do sistema">
+        <button type="button" class="mode-btn hidden" id="navClient">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Agendar Horário</span>
+        </button>
+        <button type="button" class="mode-btn" id="navBarber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Área do Profissional</span>
+        </button>
+      </nav>
+
       <!-- Dois ícones do Instagram -->
       <div class="social-row">
         <a class="social-btn" href="https://www.instagram.com/attohairstudio_/" target="_blank" rel="noopener noreferrer">
@@ -939,12 +972,6 @@
           </span>
         </a>
       </div>
-
-      <!-- Alternador de Modos -->
-      <nav class="mode-switch" aria-label="Modo do sistema">
-        <button type="button" class="mode-btn active" id="navClient">Agendar Horário</button>
-        <button type="button" class="mode-btn" id="navBarber">Área do Profissional</button>
-      </nav>
     </header>
 
     <div id="demoBanner" class="status-banner hidden">
@@ -1954,7 +1981,9 @@
       $('viewBarber').classList.toggle('active', name === 'barber');
       $('viewOwner').classList.toggle('active', name === 'owner');
       $('navClient').classList.toggle('active', name === 'client');
+      $('navClient').classList.toggle('hidden', name === 'client');
       $('navBarber').classList.toggle('active', name === 'barber');
+      $('navBarber').classList.toggle('hidden', name === 'barber');
 
       if (!skipRefresh) {
         if (name === 'client') {
@@ -2083,7 +2112,7 @@
             <span>${i === 0 ? 'Hoje' : weekNames[dt.getDay()]}</span>
             <strong>${String(dt.getDate()).padStart(2, '0')}</strong>
             <span>${dt.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span>
-          </button>`);
+          </button>`;
       }
       wrap.innerHTML = pills.join('');
     }
