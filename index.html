@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="format-detection" content="telephone=no, email=no, address=no" />
+<!-- PWA: ícone na tela inicial (manifest.json e sw.js ao lado do index.html no GitHub) -->
+<meta name="theme-color" content="#0a0a0a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Atto Hair Studio" />
+<link rel="manifest" href="./manifest.json" />
 <!-- Logo oficial: arquivo logo.jpg ao lado do index.html (GitHub/Vercel).
      assets/logo.jpg é apenas a reserva provisória, usada só se ./logo.jpg não existir. -->
 <link rel="icon" href="./logo.jpg" />
@@ -363,6 +370,27 @@
     background:var(--soft); color:var(--ink);
   }
 
+  /* ---------- Relatórios do dono ---------- */
+  .report-bars{ display:grid; gap:16px; }
+  .report-row{
+    display:grid; grid-template-columns:minmax(120px,1.1fr) 2fr auto;
+    align-items:center; gap:14px;
+  }
+  .report-row .rlabel{ font-weight:700; text-align:left; }
+  .report-row .rlabel small{ display:block; color:var(--muted); font-weight:500; }
+  .report-track{
+    height:14px; background:var(--soft); border:1px solid var(--line);
+    border-radius:99px; overflow:hidden;
+  }
+  .report-fill{ height:100%; background:var(--ink); border-radius:99px; min-width:3px; }
+  .report-row .rvalue{ font-weight:800; text-align:right; white-space:nowrap; }
+  .report-row .rvalue small{ display:block; color:var(--muted); font-weight:600; }
+  @media (max-width:560px){
+    .report-row{ grid-template-columns:1fr auto; }
+    .report-track{ grid-column:1/-1; order:3; }
+  }
+  .btn svg{ width:19px; height:19px; flex:none; }
+
   /* ---------- Modal / toast ---------- */
   .modal-back{
     position:fixed; inset:0; z-index:80; background:rgba(10,10,10,.55);
@@ -544,11 +572,12 @@
     <h3 id="successTitle">Horário reservado!</h3>
     <p id="successText"></p>
     <div class="btn-row">
-      <button class="btn ghost" id="icsBtn" type="button">Baixar lembrete</button>
-      <button class="btn ghost" id="copyBtn" type="button">Copiar resumo</button>
+      <button class="btn ghost" id="icsBtn" type="button">Adicionar ao calendário</button>
+      <a class="btn ghost" id="googleCalBtn" href="#" target="_blank" rel="noopener">Google Agenda</a>
     </div>
     <div class="btn-row">
-      <button class="btn dark" id="successClose" type="button" style="flex:1">Pronto</button>
+      <button class="btn ghost" id="copyBtn" type="button">Copiar resumo</button>
+      <button class="btn dark" id="successClose" type="button">Pronto</button>
     </div>
   </div>
 </div>
@@ -626,7 +655,7 @@ var ui = {
   selPro:null, selService:null, selDate:isoOf(new Date()), selTime:null,
   barberId:null, agendaDate:isoOf(new Date()),
   ownerTab:"resumo", editProId:null, editServiceId:null,
-  ownerSenha:"", barberCpf:"", barberSenha:"", busy:false,
+  ownerSenha:"", barberCpf:"", barberSenha:"", busy:false, reportPeriod:"30d",
   lastBooking:null, armedDelete:null
 };
 
@@ -1254,7 +1283,7 @@ function confirmBooking(){
     }
     var b=res.booking || {};
     ui.lastBooking={
-      id:b.id || uid(), proId:pro.id, serviceId:svc.id,
+      id:b.id || uid(), proId:pro.id, proName:b.profissional_nome || pro.name, serviceId:svc.id,
       serviceName:b.servico_nome || svc.name,
       price:(b.valor!==undefined ? Number(b.valor) : priceFor(pro,svc)),
       duration:Number(b.duracao_min) || svc.duration,
@@ -1265,9 +1294,10 @@ function confirmBooking(){
     applyPublic(res);
     document.getElementById("successText").innerHTML =
       "<b>"+esc(nome)+"</b>, seu horário está reservado:<br><br>" +
-      esc(ui.lastBooking.serviceName)+" com <b>"+esc(b.profissional_nome || pro.name)+"</b><br>" +
+      esc(ui.lastBooking.serviceName)+" com <b>"+esc(ui.lastBooking.proName)+"</b><br>" +
       esc(fmtDate(ui.lastBooking.date))+" às <b>"+ui.lastBooking.time+"</b><br>" +
       "Valor: <b>"+money(ui.lastBooking.price)+"</b>";
+    document.getElementById("googleCalBtn").href = googleCalendarUrl(ui.lastBooking);
     document.getElementById("successModal").classList.add("show");
     ui.selTime=null;
     document.getElementById("cNome").value="";
@@ -1277,21 +1307,54 @@ function confirmBooking(){
   });
 }
 
+/* ---------- Adicionar ao calendário ---------- */
+function bookingProName(b){
+  var pro=proById(b.proId);
+  return b.proName || (pro ? pro.name : "");
+}
+function bookingStartEnd(b){
+  var p=b.date.split("-"), t=b.time.split(":");
+  var start=new Date(+p[0], +p[1]-1, +p[2], +t[0], +t[1]||0, 0);
+  var end=new Date(start.getTime() + (b.duration||30)*60000);
+  return { start:start, end:end };
+}
+function calStamp(d){
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+
+    pad(d.getHours())+pad(d.getMinutes())+"00";
+}
+function googleCalendarUrl(b){
+  var se=bookingStartEnd(b);
+  var detalhes="Profissional: "+bookingProName(b)+"\nValor: "+money(b.price)+
+    "\nCliente: "+b.clientName+"\nAtto Hair Studio";
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE"+
+    "&text="+encodeURIComponent(b.serviceName+" — Atto Hair Studio")+
+    "&dates="+calStamp(se.start)+"/"+calStamp(se.end)+
+    "&details="+encodeURIComponent(detalhes)+
+    "&ctz=America/Sao_Paulo";
+}
+function icsEscape(s){
+  return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;")
+    .replace(/,/g,"\\,").replace(/\n/g,"\\n");
+}
 function downloadICS(){
   var b=ui.lastBooking; if(!b) return;
-  var pro=proById(b.proId);
-  var start=b.date.replace(/-/g,"")+"T"+b.time.replace(":","")+"00";
-  var endMin=toMin(b.time)+(b.duration||30);
-  var end=b.date.replace(/-/g,"")+"T"+toHHMM(endMin).replace(":","")+"00";
+  var se=bookingStartEnd(b);
+  var stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  var descricao="Profissional: "+bookingProName(b)+"\nValor: "+money(b.price)+
+    "\nCliente: "+b.clientName;
   var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Atto Hair Studio//Agendamento//PT-BR",
-    "BEGIN:VEVENT","UID:"+b.id+"@attohairstudio","DTSTART:"+start,"DTEND:"+end,
-    "SUMMARY:"+b.serviceName+" — Atto Hair Studio",
-    "DESCRIPTION:Com "+(pro?pro.name:"")+". Valor: "+money(b.price),
-    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+    "BEGIN:VEVENT","UID:"+b.id+"@attohairstudio","DTSTAMP:"+stamp,
+    "DTSTART:"+calStamp(se.start),"DTEND:"+calStamp(se.end),
+    "SUMMARY:"+icsEscape(b.serviceName+" — Atto Hair Studio"),
+    "DESCRIPTION:"+icsEscape(descricao),
+    "BEGIN:VALARM","TRIGGER:-PT60M","ACTION:DISPLAY",
+    "DESCRIPTION:"+icsEscape("Lembrete: "+b.serviceName+" na Atto Hair Studio em 1 hora"),
+    "END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
   a.download="agendamento-atto.ics"; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast("Arquivo de calendário baixado. Abra para adicionar à sua agenda.");
 }
 
 /* ============================================================
@@ -1515,8 +1578,8 @@ function barberLogin(){
    ÁREA DO DONO
    ============================================================ */
 var OWNER_TABS=[
-  ["resumo","Resumo"],["profissionais","Profissionais"],["servicos","Serviços"],
-  ["config","Horários e senha"],["dados","Banco de dados (Drive)"]
+  ["resumo","Resumo"],["relatorios","Relatórios"],["profissionais","Profissionais"],
+  ["servicos","Serviços"],["config","Horários e senha"],["dados","Banco de dados (Drive)"]
 ];
 
 function renderOwner(){
@@ -1529,6 +1592,7 @@ function renderOwner(){
   });
   var box=document.getElementById("ownerContent");
   if(ui.ownerTab==="resumo") renderOwnerResumo(box);
+  else if(ui.ownerTab==="relatorios") renderOwnerRelatorios(box);
   else if(ui.ownerTab==="profissionais") renderOwnerPros(box);
   else if(ui.ownerTab==="servicos") renderOwnerServices(box);
   else if(ui.ownerTab==="config") renderOwnerConfig(box);
@@ -1646,6 +1710,133 @@ function renderOwnerResumo(box){
       ui.busy=false;
       if(!res || !res.ok){ toast((res && res.error) || "Não consegui excluir."); return; }
       applyOwnerSnapshot(res); renderAll(); toast("Agendamento excluído.");
+    });
+  });
+}
+
+/* ---------- Relatórios do dono (calculados dos agendamentos carregados) ---------- */
+function reportRange(period){
+  var today=isoOf(new Date());
+  if(period==="7d") return { from:addDays(today,-6), to:today, label:"últimos 7 dias" };
+  if(period==="30d") return { from:addDays(today,-29), to:today, label:"últimos 30 dias" };
+  if(period==="mes"){
+    var r=periodRange("mes");
+    return { from:r.from, to:r.to, label:"mês atual" };
+  }
+  return { from:"0000-01-01", to:"9999-12-31", label:"todo o período" };
+}
+function reportBarRows(items){
+  var max=items.reduce(function(m,it){ return Math.max(m,it.bar); },0);
+  return '<div class="report-bars">'+items.map(function(it){
+    var pct=max ? Math.max(2,Math.round(it.bar/max*100)) : 0;
+    return '<div class="report-row">' +
+      '<div class="rlabel">'+esc(it.label)+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</div>' +
+      '<div class="report-track"><div class="report-fill" style="width:'+pct+'%"></div></div>' +
+      '<div class="rvalue">'+esc(it.value)+(it.valueSub?'<small>'+esc(it.valueSub)+'</small>':'')+'</div>' +
+    '</div>';
+  }).join("")+'</div>';
+}
+function groupBookings(list, keyFn){
+  var map={};
+  list.forEach(function(b){
+    var k=keyFn(b);
+    if(!map[k]) map[k]={ key:k, count:0, total:0, commission:0 };
+    map[k].count++;
+    map[k].total+=Number(b.price||0);
+    map[k].commission+=Number(b.commissionValue||0);
+  });
+  return Object.keys(map).map(function(k){ return map[k]; });
+}
+function renderOwnerRelatorios(box){
+  var periods=[["7d","7 dias"],["30d","30 dias"],["mes","Mês atual"],["tudo","Tudo"]];
+  var range=reportRange(ui.reportPeriod);
+  var inPeriod=state.bookings.filter(function(b){
+    return b.date>=range.from && b.date<=range.to;
+  });
+  var valid=inPeriod.filter(function(b){
+    return b.status!=="cancelado" && b.status!=="bloqueado";
+  });
+  var cancelled=inPeriod.filter(function(b){ return b.status==="cancelado"; }).length;
+  var total=valid.reduce(function(a,b){ return a+Number(b.price||0); },0);
+  var ticket=valid.length ? total/valid.length : 0;
+
+  var selector='<div class="tabs">'+periods.map(function(pd){
+    return '<button type="button" data-period="'+pd[0]+'"'+
+      (ui.reportPeriod===pd[0]?' class="active"':'')+'>'+pd[1]+'</button>';
+  }).join("")+'</div>';
+
+  var stats='<div class="stats">' +
+    '<div class="stat black"><small>Faturamento</small><b>'+money(total)+'</b>' +
+    '<span>'+esc(range.label)+'</span></div>' +
+    '<div class="stat"><small>Atendimentos</small><b>'+valid.length+'</b>' +
+    '<span>confirmados e concluídos</span></div>' +
+    '<div class="stat"><small>Ticket médio</small><b>'+money(ticket)+'</b>' +
+    '<span>por atendimento</span></div>' +
+    '<div class="stat"><small>Cancelamentos</small><b>'+cancelled+'</b>' +
+    '<span>fora do faturamento</span></div></div>';
+
+  var body;
+  if(!valid.length){
+    body='<div class="panel"><h3>Sem dados no período</h3>' +
+      '<p class="sub">Nenhum atendimento em '+esc(range.label)+'. ' +
+      'Escolha outro período ou aguarde novos agendamentos.</p></div>';
+  } else {
+    var services=groupBookings(valid,function(b){ return b.serviceName||"Serviço"; })
+      .sort(function(a,b){ return b.count-a.count || b.total-a.total; })
+      .map(function(g){
+        return { label:g.key, sub:g.count+(g.count===1?" atendimento":" atendimentos"),
+                 bar:g.count, value:money(g.total) };
+      });
+    var barbers=groupBookings(valid,function(b){
+        var pro=proById(b.proId); return pro ? pro.name : (b.proName||"Profissional");
+      })
+      .sort(function(a,b){ return b.total-a.total; })
+      .map(function(g){
+        return { label:g.key, sub:g.count+(g.count===1?" atendimento":" atendimentos"),
+                 bar:g.total, value:money(g.total),
+                 valueSub:g.commission ? "comissão "+money(g.commission) : "" };
+      });
+    var hours=groupBookings(valid,function(b){ return String(b.time||"").slice(0,2); })
+      .filter(function(g){ return /^\d{2}$/.test(g.key); })
+      .sort(function(a,b){ return b.count-a.count || (a.key<b.key?-1:1); })
+      .slice(0,8)
+      .map(function(g){
+        return { label:g.key+"h", sub:"", bar:g.count,
+                 value:g.count+(g.count===1?" atend.":" atend."), valueSub:money(g.total) };
+      });
+    var dayNames=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+    var byDay=groupBookings(valid,function(b){ return (dateOf(b.date).getDay()+6)%7; });
+    var days=dayNames.map(function(name,i){
+      var g=byDay.filter(function(x){ return Number(x.key)===i; })[0];
+      var count=g?g.count:0, sum=g?g.total:0;
+      return { label:name, sub:"", bar:count,
+               value:count+(count===1?" atend.":" atend."),
+               valueSub:count?money(sum):"" };
+    });
+
+    body=
+      '<div class="panel"><h3>Serviços mais vendidos</h3>' +
+      '<p class="sub">Quantidade de atendimentos e valor gerado em '+esc(range.label)+'.</p>' +
+      reportBarRows(services)+'</div>' +
+      '<div class="panel"><h3>Faturamento por barbeiro</h3>' +
+      '<p class="sub">Quem mais faturou no período, com a comissão correspondente.</p>' +
+      reportBarRows(barbers)+'</div>' +
+      '<div class="panel"><h3>Horários mais cheios</h3>' +
+      '<p class="sub">Faixas de hora com mais atendimentos no período.</p>' +
+      reportBarRows(hours)+'</div>' +
+      '<div class="panel"><h3>Dias da semana</h3>' +
+      '<p class="sub">Movimento por dia da semana no período.</p>' +
+      reportBarRows(days)+'</div>';
+  }
+
+  box.innerHTML=selector+stats+
+    '<p class="sub" style="text-align:center;color:var(--muted);margin:0 auto 22px;max-width:640px;line-height:1.6">' +
+    'Relatórios calculados dos agendamentos carregados da planilha. ' +
+    'Cancelados e bloqueados não entram no faturamento.</p>'+body;
+
+  box.querySelectorAll("[data-period]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      ui.reportPeriod=btn.getAttribute("data-period"); renderOwner();
     });
   });
 }
@@ -2064,8 +2255,7 @@ document.getElementById("successClose").addEventListener("click", function(){
 document.getElementById("icsBtn").addEventListener("click", downloadICS);
 document.getElementById("copyBtn").addEventListener("click", function(){
   var b=ui.lastBooking; if(!b) return;
-  var pro=proById(b.proId);
-  var text="Agendamento Atto Hair Studio\n"+b.serviceName+" com "+(pro?pro.name:"")+
+  var text="Agendamento Atto Hair Studio\n"+b.serviceName+" com "+bookingProName(b)+
     "\n"+fmtDate(b.date)+" às "+b.time+"\nValor: "+money(b.price)+"\nCliente: "+b.clientName;
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){ toast("Resumo copiado."); });
@@ -2073,6 +2263,17 @@ document.getElementById("copyBtn").addEventListener("click", function(){
 });
 var whatsEl=document.getElementById("cWhats");
 whatsEl.addEventListener("input", function(){ whatsEl.value=maskWhats(whatsEl.value); });
+
+/* PWA: registra o service worker (sw.js ao lado do index.html).
+   Protegido para nunca quebrar a prévia nem o modo local:
+   só roda em https e qualquer falha é ignorada. */
+try{
+  if("serviceWorker" in navigator && location.protocol==="https:"){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+}catch(e){}
 
 /* Splash de 2 segundos e entrada automática no agendamento */
 normalizeSelection();
